@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NK Player</title>
+<meta name="description" content="NK Player — tu reproductor IPTV: TV en directo, películas y series con tu suscripción. Entra con tu usuario y contraseña y empieza a ver en segundos.">
+<link rel="icon" type="image/png" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+:root{
+  --bg:#030304; --panel:rgba(8,8,11,.90); --panel2:rgba(16,16,20,.92); --line:rgba(255,255,255,.22);
+  --red:#e50914; --red2:#ff2a33; --text:#ffffff; --muted:rgba(255,255,255,.72);
+  --honey:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22121.24%22%20height%3D%22210%22%20viewBox%3D%220%200%20121.24%20210%22%3E%3Crect%20width%3D%22121.24%22%20height%3D%22210%22%20fill%3D%22%23030304%22%2F%3E%3Cpolygon%20points%3D%2260.62%2C0.00%20121.24%2C35.00%20121.24%2C105.00%2060.62%2C140.00%20-0.00%2C105.00%20-0.00%2C35.00%22%20fill%3D%22%23060607%22%2F%3E%3Cpolygon%20points%3D%2260.62%2C0.00%20121.24%2C35.00%20121.24%2C105.00%2060.62%2C140.00%20-0.00%2C105.00%20-0.00%2C35.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff0015%22%20stroke-width%3D%228%22%20opacity%3D%220.30%22%2F%3E%3Cpolygon%20points%3D%2260.62%2C0.00%20121.24%2C35.00%20121.24%2C105.00%2060.62%2C140.00%20-0.00%2C105.00%20-0.00%2C35.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff1226%22%20stroke-width%3D%223.2%22%20opacity%3D%220.85%22%2F%3E%3Cpolygon%20points%3D%2260.62%2C0.00%20121.24%2C35.00%20121.24%2C105.00%2060.62%2C140.00%20-0.00%2C105.00%20-0.00%2C35.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff5a5a%22%20stroke-width%3D%221.3%22%20opacity%3D%220.95%22%2F%3E%3Cpolygon%20points%3D%220.00%2C105.00%2060.62%2C140.00%2060.62%2C210.00%200.00%2C245.00%20-60.62%2C210.00%20-60.62%2C140.00%22%20fill%3D%22%23060607%22%2F%3E%3Cpolygon%20points%3D%220.00%2C105.00%2060.62%2C140.00%2060.62%2C210.00%200.00%2C245.00%20-60.62%2C210.00%20-60.62%2C140.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff0015%22%20stroke-width%3D%228%22%20opacity%3D%220.30%22%2F%3E%3Cpolygon%20points%3D%220.00%2C105.00%2060.62%2C140.00%2060.62%2C210.00%200.00%2C245.00%20-60.62%2C210.00%20-60.62%2C140.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff1226%22%20stroke-width%3D%223.2%22%20opacity%3D%220.85%22%2F%3E%3Cpolygon%20points%3D%220.00%2C105.00%2060.62%2C140.00%2060.62%2C210.00%200.00%2C245.00%20-60.62%2C210.00%20-60.62%2C140.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff5a5a%22%20stroke-width%3D%221.3%22%20opacity%3D%220.95%22%2F%3E%3Cpolygon%20points%3D%22121.24%2C105.00%20181.86%2C140.00%20181.86%2C210.00%20121.24%2C245.00%2060.62%2C210.00%2060.62%2C140.00%22%20fill%3D%22%23060607%22%2F%3E%3Cpolygon%20points%3D%22121.24%2C105.00%20181.86%2C140.00%20181.86%2C210.00%20121.24%2C245.00%2060.62%2C210.00%2060.62%2C140.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff0015%22%20stroke-width%3D%228%22%20opacity%3D%220.30%22%2F%3E%3Cpolygon%20points%3D%22121.24%2C105.00%20181.86%2C140.00%20181.86%2C210.00%20121.24%2C245.00%2060.62%2C210.00%2060.62%2C140.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff1226%22%20stroke-width%3D%223.2%22%20opacity%3D%220.85%22%2F%3E%3Cpolygon%20points%3D%22121.24%2C105.00%20181.86%2C140.00%20181.86%2C210.00%20121.24%2C245.00%2060.62%2C210.00%2060.62%2C140.00%22%20fill%3D%22none%22%20stroke%3D%22%23ff5a5a%22%20stroke-width%3D%221.3%22%20opacity%3D%220.95%22%2F%3E%3C%2Fsvg%3E");
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{background-color:#030304; background-image:var(--honey); background-size:182px 315px; color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; overflow:hidden;}
+button{font-family:inherit; cursor:pointer;}
+input,select{font-family:inherit;}
+.hidden{display:none !important;}
+
+/* ---------- generic ---------- */
+.btn{background:var(--red); color:#fff; border:1px solid var(--red2); border-radius:10px; padding:12px 20px; font-size:16px; font-weight:700; box-shadow:0 0 16px rgba(229,9,20,.45);}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 24px rgba(229,9,20,.8); outline:2px solid #fff; outline-offset:2px;}
+.btn:active{transform:scale(.98);}
+.btn[disabled]{opacity:.55;}
+.btn-ghost{background:rgba(8,8,11,.85); color:#fff; border:1.5px solid rgba(255,255,255,.55); border-radius:10px; padding:10px 16px; font-size:15px;}
+.btn-ghost:hover,.btn-ghost:focus-visible{border-color:var(--red2); box-shadow:0 0 14px rgba(229,9,20,.55);}
+.btn-small{background:rgba(8,8,11,.85); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:8px; padding:6px 10px; font-size:13px;}
+.btn-small:hover,.btn-small:focus-visible{border-color:var(--red2); box-shadow:0 0 12px rgba(229,9,20,.5);}
+.err{color:#fff; font-size:14px; min-height:18px; margin-top:8px; line-height:1.45;}
+.err:not(:empty){background:rgba(229,9,20,.16); border-left:3px solid var(--red); border-radius:6px; padding:8px 10px;}
+.logo-img{width:110px; height:110px; object-fit:contain;}
+.field{margin-bottom:12px; text-align:left;}
+.field label{display:block; color:var(--muted); font-size:13px; margin-bottom:5px;}
+.field input{width:100%; background:rgba(10,10,14,.92); border:1px solid rgba(255,255,255,.35); border-radius:10px; color:#fff; padding:12px; font-size:15px; outline:none;}
+.field input:focus{border-color:var(--red2); box-shadow:0 0 12px rgba(229,9,20,.5);}
+
+/* ---------- gate ---------- */
+#gate{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; background-image:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),var(--honey); background-size:auto,182px 315px; background-color:#030304;}
+#gate h1{font-size:22px; font-weight:700; color:#fff;}
+#gate p{color:var(--muted); font-size:14px; text-align:center; max-width:340px;}
+#gateCode{background:rgba(8,8,11,.92); border:1.5px solid rgba(255,255,255,.6); border-radius:12px; color:#fff; font-size:26px; letter-spacing:6px; text-align:center; padding:14px; width:min(300px,85vw); outline:none;}
+#gateCode:focus{border-color:var(--red2); box-shadow:0 0 16px rgba(229,9,20,.6);}
+
+/* ---------- home / login ---------- */
+#home{position:fixed; inset:0; overflow-y:auto; padding:24px 16px 40px; background-image:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),var(--honey); background-size:auto,182px 315px; background-color:#030304;}
+.home-wrap{max-width:520px; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:16px;}
+.card{background:var(--panel); border:1.5px solid rgba(255,255,255,.5); border-radius:18px; padding:22px; width:100%; box-shadow:0 0 18px rgba(255,255,255,.14), 0 14px 34px rgba(0,0,0,.6);}
+.card h2{font-size:20px; margin-bottom:6px; color:#fff;}
+.card .hint{color:var(--muted); font-size:14px; margin-bottom:16px; line-height:1.45;}
+.card .or{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; margin:18px 0 14px;}
+.card .or::before,.card .or::after{content:""; flex:1; height:1px; background:var(--line);}
+.dl-card ol{margin:10px 0 4px 20px; color:var(--muted); font-size:14px; line-height:1.7;}
+.dl-card .code-big{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:26px; font-weight:800; color:#fff; letter-spacing:3px; background:rgba(8,8,11,.9); border:2px solid #fff; border-radius:12px; padding:10px; text-align:center; margin:10px 0; box-shadow:0 0 16px rgba(255,255,255,.35);}
+.langrow{display:flex; gap:8px; justify-content:center;}
+.langrow button{background:rgba(8,8,11,.85); border:1px solid rgba(255,255,255,.4); color:var(--muted); border-radius:20px; padding:6px 14px; font-size:13px;}
+.langrow button.on{color:#fff; border-color:var(--red2); background:rgba(229,9,20,.22); box-shadow:0 0 12px rgba(229,9,20,.5);}
+
+/* ---------- banner ---------- */
+#banner{position:fixed; top:0; left:0; right:0; z-index:60; background:var(--red); color:#fff; padding:10px 44px 10px 16px; font-size:14px; text-align:center;}
+#banner button{position:absolute; right:10px; top:6px; background:none; border:none; color:#fff; font-size:18px;}
+
+/* ---------- player layout ---------- */
+#player{position:fixed; inset:0; display:flex; flex-direction:column; background-image:linear-gradient(rgba(0,0,0,.80),rgba(0,0,0,.80)),var(--honey); background-size:auto,182px 315px; background-color:#030304;}
+#topbar{display:flex; align-items:center; gap:10px; padding:8px 12px; background:rgba(5,5,8,.92); border-bottom:1px solid rgba(255,255,255,.25);}
+#topbar img{width:34px; height:34px; object-fit:contain;}
+#topbar .title{font-weight:800; font-size:17px; letter-spacing:.5px; color:#fff;}
+#topbar .title span{color:#fff;}
+#topbar .spacer{flex:1;}
+#search{background:rgba(10,10,14,.92); border:1px solid rgba(255,255,255,.35); border-radius:9px; color:#fff; padding:8px 12px; font-size:14px; width:min(240px,38vw); outline:none;}
+#search:focus{border-color:var(--red2); box-shadow:0 0 12px rgba(229,9,20,.5);}
+#main{flex:1; display:grid; grid-template-columns:210px 1fr 42%; min-height:0;}
+#groups{border-right:1px solid rgba(255,255,255,.2); overflow-y:auto; background:rgba(5,5,8,.88); padding:8px;}
+.group{display:block; width:100%; text-align:left; background:none; border:1px solid transparent; color:var(--muted); padding:10px 12px; border-radius:9px; font-size:13px; line-height:1.3; white-space:normal; overflow-wrap:anywhere;}
+.group:hover,.group:focus-visible{color:#fff; border-color:rgba(255,255,255,.5);}
+.group.on{background:rgba(229,9,20,.22); color:#fff; border-left:3px solid var(--red2); box-shadow:0 0 12px rgba(229,9,20,.45);}
+#channels{overflow-y:auto; padding:8px;}
+.chan{display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:rgba(8,8,11,.88); border:1px solid rgba(255,255,255,.28); border-radius:10px; color:#fff; padding:8px 10px; margin-bottom:6px;}
+.chan:hover,.chan:focus-visible{border-color:#fff; box-shadow:0 0 12px rgba(255,255,255,.3);}
+.chan.on{border-color:var(--red2); background:rgba(229,9,20,.20); box-shadow:0 0 16px rgba(229,9,20,.6);}
+.chan .num{color:var(--muted); font-size:12px; width:34px; flex-shrink:0; text-align:right;}
+.chan img{width:40px; height:40px; object-fit:contain; background:#fff; border-radius:6px; flex-shrink:0;}
+.chan .nm{flex:1; min-width:0; font-size:13px; line-height:1.3; white-space:normal; overflow-wrap:anywhere;}
+.chan .epg{display:block; color:var(--muted); font-size:11px; margin-top:2px; white-space:normal; overflow-wrap:anywhere;}
+.chan .fav{background:none; border:none; color:rgba(255,255,255,.4); font-size:17px; padding:2px 6px; flex-shrink:0;}
+.chan .fav.on{color:var(--red2); text-shadow:0 0 8px rgba(229,9,20,.8);}
+#previewCol{display:flex; flex-direction:column; background:#000; min-width:0;}
+#videoWrap{position:relative; flex:1; display:flex; align-items:center; justify-content:center; background:#000; min-height:0; overflow:hidden;}
+video{width:100%; height:100%; object-fit:cover; background:#000;}
+#nowPlaying{padding:10px 14px; background:rgba(5,5,8,.92); border-top:1px solid rgba(255,255,255,.25); display:flex; align-items:center; gap:10px;}
+#nowPlaying .nm{flex:1; min-width:0; font-size:15px; font-weight:700; color:#fff; line-height:1.3; white-space:normal; overflow-wrap:anywhere;}
+#playMsg{position:absolute; left:12px; right:12px; bottom:64px; background:rgba(5,5,8,.94); border:1.5px solid var(--red2); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.5; z-index:5; color:#fff;}
+.sectabs{display:flex; gap:6px; padding:8px; background:rgba(5,5,8,.92); border-bottom:1px solid rgba(255,255,255,.25);}
+.sectabs button{background:rgba(10,10,14,.9); border:1px solid rgba(255,255,255,.35); color:var(--muted); border-radius:18px; padding:6px 14px; font-size:13px;}
+.sectabs button.on{color:#fff; border-color:var(--red2); background:rgba(229,9,20,.22); box-shadow:0 0 12px rgba(229,9,20,.5);}
+#settingsBar{display:flex; gap:8px; align-items:center; padding:8px 12px; background:rgba(5,5,8,.92); border-top:1px solid rgba(255,255,255,.25); flex-wrap:wrap;}
+#settingsBar .who{color:var(--muted); font-size:13px; white-space:normal; overflow-wrap:anywhere;}
+.empty{color:var(--muted); text-align:center; padding:30px 12px; font-size:14px;}
+
+/* ---------- on-video overlay (auto-hide) ---------- */
+#overlay{position:absolute; inset:0; z-index:4; pointer-events:none; opacity:1; transition:opacity .35s ease;}
+#overlay.ov-hidden{opacity:0;}
+#overlay .ov-top{position:absolute; top:0; left:0; right:0; display:flex; align-items:flex-start; gap:10px; padding:10px 12px; background:linear-gradient(rgba(0,0,0,.65), transparent);}
+#overlay .ov-bottom{position:absolute; bottom:0; left:0; right:0; display:flex; align-items:center; gap:8px; padding:10px 12px; background:linear-gradient(transparent, rgba(0,0,0,.65));}
+#overlay button{pointer-events:auto; background:rgba(8,8,11,.88); color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:10px; padding:9px 14px; font-size:14px; font-weight:700;}
+#overlay button:active{transform:scale(.97);}
+#overlay .ov-back{background:var(--red); border-color:var(--red2); font-size:17px; padding:8px 14px;}
+#overlay .ov-title{flex:1; min-width:0; pointer-events:none;}
+#overlay .ov-name{font-size:16px; font-weight:800; color:#fff; line-height:1.3; white-space:normal; overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.9);}
+#overlay .ov-epg{font-size:12px; color:rgba(255,255,255,.85); line-height:1.3; white-space:normal; overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.9);}
+#overlay.ov-hidden button{pointer-events:none;}
+
+/* ---------- home menu (final honeycomb design) ---------- */
+#menu{position:fixed; inset:0; display:flex; flex-direction:column; background-image:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.30)),var(--honey); background-size:auto,182px 315px; background-color:#030304;}
+#menuTop{display:flex; align-items:center; gap:16px; padding:16px 28px 13px;}
+#menuTop img{width:54px; height:54px; object-fit:contain; border-radius:12px;}
+#menuTop .mtitle-block{display:flex; flex-direction:column; gap:2px; min-width:0;}
+#menuTop .mtitle{font-weight:900; font-size:28px; letter-spacing:1.2px; line-height:1.05; color:#fff;}
+#menuTop .mtitle span{color:#fff;}
+#accountLine{font-size:13.5px; color:#fff; letter-spacing:.5px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#accountLine .exp{color:var(--muted); text-transform:none; letter-spacing:.2px;}
+#menuTop .spacer{flex:1;}
+#clockBox{text-align:right; flex-shrink:0;}
+#clockTime{font-size:32px; font-weight:800; line-height:1; letter-spacing:.5px; color:#fff;}
+#clockDate{font-size:13px; color:var(--muted); text-transform:capitalize; margin-top:3px;}
+#menuGrid{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; padding:14px 28px 6px; max-width:1340px; width:100%; margin:0 auto; align-items:stretch;}
+.hero-card{position:relative; overflow:hidden; border-radius:22px; border:3px solid #ffffff; background:#070b16; color:#fff; text-align:left; padding:0; min-height:320px; box-shadow:0 0 26px rgba(255,255,255,.55), 0 0 64px rgba(255,0,20,.28), 0 18px 50px rgba(0,0,0,.65); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;}
+.hero-card:hover,.hero-card:focus-visible{transform:scale(1.015); border-color:var(--red2); box-shadow:0 0 30px rgba(229,9,20,.85), 0 0 70px rgba(229,9,20,.45), 0 22px 56px rgba(0,0,0,.65); outline:2px solid #fff; outline-offset:2px;}
+.hero-card:active{transform:scale(.995);}
+.hero-bg{position:absolute; inset:0; display:block;}
+.hero-bg svg{width:100%; height:100%; display:block;}
+.hero-shade{position:absolute; inset:0; display:block; background:linear-gradient(180deg, rgba(0,0,0,.30), transparent 42%, rgba(0,0,0,.58) 100%), linear-gradient(90deg, rgba(0,0,0,.35), transparent 55%);}
+.hero-content{position:absolute; left:30px; right:30px; bottom:28px; display:flex; align-items:center; gap:24px;}
+.hero-play{width:104px; height:104px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.38); border:3.5px solid #ffffff; box-shadow:0 0 26px rgba(255,255,255,.75), inset 0 0 18px rgba(255,255,255,.18); transition:transform .15s ease, box-shadow .15s ease;}
+.hero-card:hover .hero-play,.hero-card:focus-visible .hero-play{transform:scale(1.07); box-shadow:0 0 32px rgba(229,9,20,.9);}
+.hero-play svg{width:46px; height:46px; fill:#fff; margin-left:7px;}
+.hero-text{display:flex; flex-direction:column; min-width:0;}
+.hero-bar{display:block; width:70px; height:4px; border-radius:2px; background:#fff; margin-bottom:10px; box-shadow:0 0 10px rgba(255,255,255,.8);}
+.hero-title{display:block; font-size:66px; font-weight:900; line-height:1; letter-spacing:.5px; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.85);}
+.hero-sub{display:block; font-size:22px; color:#fff; margin-top:7px; text-shadow:0 1px 8px rgba(0,0,0,.9);}
+.hero-tag{display:block; font-size:14.5px; color:rgba(255,255,255,.85); margin-top:8px; letter-spacing:.4px; text-shadow:0 1px 8px rgba(0,0,0,.9);}
+#menuSide{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:20px; min-height:0;}
+#menuSide[data-count="2"]{grid-template-rows:1fr;}
+#menuSide[data-count="3"] #cardSettings{grid-column:span 2;}
+.menu-card{position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:6px; padding:24px; border-radius:20px; color:#fff; text-align:left; background:rgba(5,5,8,.86); border:3px solid rgba(255,255,255,.95); box-shadow:0 0 22px rgba(255,255,255,.38), 0 14px 34px rgba(0,0,0,.6); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;}
+.menu-card:hover,.menu-card:focus-visible{transform:scale(1.03); border-color:var(--red2); box-shadow:0 0 30px rgba(229,9,20,.85), 0 18px 44px rgba(0,0,0,.6); outline:2px solid #fff; outline-offset:2px;}
+.menu-card:active{transform:scale(.99);}
+.menu-card .mc-icon{position:absolute; top:22px; left:24px; width:58px; height:58px; color:#fff; filter:drop-shadow(0 0 8px rgba(255,255,255,.55));}
+.menu-card .mc-icon svg{width:100%; height:100%; display:block;}
+.menu-card .mc-name{font-size:27px; font-weight:900; letter-spacing:.6px; text-transform:uppercase; color:#fff;}
+.menu-card .mc-sub{font-size:15px; color:rgba(255,255,255,.72); line-height:1.35;}
+.mc-count{position:absolute; top:16px; right:16px; background:rgba(5,5,8,.9); border:1.5px solid #fff; color:#fff; border-radius:14px; padding:2px 10px; font-size:12px; font-weight:700; letter-spacing:.4px;}
+.mc-count:empty{display:none;}
+#menuHints{display:flex; gap:22px; align-items:center; padding:8px 28px 2px; max-width:1340px; width:100%; margin:0 auto; color:rgba(255,255,255,.85); font-size:13px; flex-wrap:wrap;}
+#menuHints .hint-key{display:inline-block; border:1px solid rgba(255,255,255,.6); border-radius:5px; padding:0 5px; margin-right:6px; font-size:11px; font-weight:700; color:#fff;}
+#menuHints .ver{margin-left:auto; color:rgba(255,255,255,.65); font-size:12.5px;}
+#menuFoot{display:flex; gap:10px; align-items:center; justify-content:center; padding:10px 14px 16px; flex-wrap:wrap;}
+
+/* ---------- settings ---------- */
+#settings{position:fixed; inset:0; overflow-y:auto; padding:24px 16px 40px; background-image:linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.68)),var(--honey); background-size:auto,182px 315px; background-color:#030304;}
+.set-wrap{max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:16px;}
+.set-row{display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line);}
+.set-row:last-child{border-bottom:none;}
+.set-row .set-lbl{flex:1; font-size:15px; color:#fff;}
+.set-row .set-val{color:var(--muted); font-size:14px; text-align:right; overflow-wrap:anywhere;}
+.seg{display:flex; gap:6px;}
+.seg button{background:rgba(10,10,14,.9); border:1px solid rgba(255,255,255,.35); color:var(--muted); border-radius:18px; padding:7px 14px; font-size:13px;}
+.seg button.on{color:#fff; border-color:var(--red2); background:rgba(229,9,20,.22); box-shadow:0 0 12px rgba(229,9,20,.5);}
+
+@media (orientation:portrait), (max-width:760px){
+  #menu{overflow-y:auto;}
+  #menuTop{padding:12px 16px 10px; gap:11px;}
+  #menuTop img{width:42px; height:42px;}
+  #menuTop .mtitle{font-size:20px;}
+  #accountLine{font-size:11.5px;}
+  #clockTime{font-size:19px;}
+  #clockDate{font-size:11px;}
+  #menuGrid{grid-template-columns:1fr; grid-template-rows:auto auto; padding:10px 14px 4px; gap:14px;}
+  .hero-card{min-height:235px;}
+  .hero-content{left:18px; right:18px; bottom:18px; gap:15px;}
+  .hero-play{width:72px; height:72px;}
+  .hero-play svg{width:32px; height:32px;}
+  .hero-title{font-size:42px;}
+  .hero-sub{font-size:16px;}
+  .hero-tag{font-size:12.5px;}
+  #menuSide{gap:12px;}
+  .menu-card{min-height:140px; padding:16px;}
+  .menu-card .mc-icon{width:40px; height:40px; top:14px; left:16px;}
+  .menu-card .mc-name{font-size:19px;}
+  .menu-card .mc-sub{font-size:12.5px;}
+  #menuHints{padding:8px 16px 2px; gap:14px;}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #menuTop{padding:9px 20px 8px;}
+  #menuTop img{width:40px; height:40px;}
+  #menuTop .mtitle{font-size:20px;}
+  #clockTime{font-size:21px;}
+  #menuGrid{padding:8px 20px 4px; gap:13px;}
+  .hero-card{min-height:0;}
+  .hero-content{left:20px; bottom:16px;}
+  .hero-play{width:66px; height:66px;}
+  .hero-title{font-size:40px;}
+  .hero-sub{font-size:15px;}
+  .hero-tag{font-size:12px;}
+  #menuSide{gap:13px;}
+  .menu-card{padding:15px;}
+  .menu-card .mc-icon{width:36px; height:36px; top:12px; left:15px;}
+  .menu-card .mc-name{font-size:19px;}
+  .menu-card .mc-sub{font-size:12.5px;}
+  #menuFoot{padding:7px 10px 9px;}
+}
+@media (orientation:portrait), (max-width:760px){
+  #main{grid-template-columns:1fr; grid-template-rows:38vh auto 1fr;}
+  #previewCol{order:-1; border-bottom:1px solid rgba(255,255,255,.25);}
+  #videoWrap{flex:none; height:100%;}
+  #groups{display:flex; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid rgba(255,255,255,.25); padding:6px;}
+  .group{width:auto; flex-shrink:0; max-width:180px;}
+  #channels{min-height:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="banner" class="hidden"><span id="bannerText"></span><button id="bannerClose" aria-label="Cerrar">✕</button></div>
+
+<!-- Access gate -->
+<section id="gate">
+  <img class="logo-img" src="logo.png" alt="NK Player">
+  <h1 data-i18n="gateTitle">Código de acceso</h1>
+  <p data-i18n="gateHint">Introduce el código que te dio tu proveedor para entrar en NK Player.</p>
+  <input id="gateCode" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+  <button class="btn" id="gateBtn" data-i18n="enter">Entrar</button>
+  <div class="err" id="gateErr"></div>
+  <div class="langrow" id="gateLang"></div>
+</section>
+
+<!-- Home / login -->
+<section id="home" class="hidden">
+  <div class="home-wrap">
+    <img class="logo-img" src="logo.png" alt="NK Player">
+    <div class="card">
+      <h2 data-i18n="loginTitle">Iniciar sesión</h2>
+      <p class="hint" data-i18n="loginHint">Entra con el usuario y la contraseña de tu suscripción.</p>
+      <div class="field">
+        <label for="loginUser" data-i18n="userLbl">Usuario</label>
+        <input id="loginUser" type="text" autocomplete="username" autocapitalize="none">
+      </div>
+      <div class="field">
+        <label for="loginPass" data-i18n="passLbl">Contraseña</label>
+        <input id="loginPass" type="password" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label for="loginServer" data-i18n="serverLbl">Servidor</label>
+        <input id="loginServer" type="url" autocapitalize="none" spellcheck="false">
+      </div>
+      <button class="btn" id="loginBtn" style="width:100%;" data-i18n="loginBtn">Entrar</button>
+      <button class="btn-ghost hidden" id="nkListBtn" style="width:100%; margin-top:10px;" data-i18n="nkListBtn">Lista NK</button>
+      <div class="or" data-i18n="orTxt">o</div>
+      <div class="field">
+        <label for="m3uUrl" data-i18n="m3uLbl">URL de lista M3U</label>
+        <input id="m3uUrl" type="url" autocapitalize="none" spellcheck="false" placeholder="http://…/lista.m3u">
+      </div>
+      <button class="btn-ghost" id="m3uBtn" style="width:100%;" data-i18n="m3uBtn">Cargar M3U</button>
+      <div class="err" id="homeErr"></div>
+    </div>
+    <div class="card dl-card">
+      <h2 data-i18n="dlTitle">Descarga la app</h2>
+      <p class="hint" data-i18n="dlHint">Para la mejor experiencia instala NK Player en tu Android TV, Fire TV o móvil:</p>
+      <div class="code-big">7892165</div>
+      <ol>
+        <li data-i18n="dl1">Abre la app Downloader en tu TV/box.</li>
+        <li data-i18n="dl2">Escribe el código 7892165 y pulsa Go.</li>
+        <li data-i18n="dl3">Descarga e instala NK Player.</li>
+        <li data-i18n="dl4">Introduce el código de acceso que te dio tu proveedor.</li>
+      </ol>
+    </div>
+    <div class="langrow" id="homeLang"></div>
+    <button class="btn-small" id="lockBtn1" data-i18n="lockApp">Bloquear la app</button>
+  </div>
+</section>
+
+<!-- Home menu -->
+<section id="menu" class="hidden">
+  <div id="menuTop">
+    <img src="logo.png" alt="NK">
+    <div class="mtitle-block">
+      <div class="mtitle">NK <span>PLAYER</span></div>
+      <div id="accountLine"><span id="chipUser">—</span><span class="exp" id="chipExp"></span></div>
+    </div>
+    <div class="spacer"></div>
+    <div id="clockBox"><div id="clockTime">--:--:--</div><div id="clockDate"></div></div>
+  </div>
+  <div id="menuGrid">
+    <button class="hero-card" id="cardLive">
+      <span class="hero-bg"><svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="nkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060e"/><stop offset=".55" stop-color="#0d1626"/><stop offset="1" stop-color="#1c0b10"/></linearGradient><linearGradient id="nkPitch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46a84e"/><stop offset="1" stop-color="#14501d"/></linearGradient><radialGradient id="nkGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" stop-color="#dbeafe" stop-opacity=".45"/><stop offset="1" stop-color="#dbeafe" stop-opacity="0"/></radialGradient><radialGradient id="nkRed" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e50914" stop-opacity=".30"/><stop offset="1" stop-color="#e50914" stop-opacity="0"/></radialGradient><pattern id="nkCrowd" width="9" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#f8d9a0" opacity=".6"/><circle cx="6.5" cy="4.5" r="1" fill="#e8ecf5" opacity=".45"/><circle cx="4" cy="6" r=".8" fill="#ff9d9d" opacity=".4"/></pattern></defs><rect width="800" height="520" fill="url(#nkSky)"/><ellipse cx="400" cy="252" rx="455" ry="178" fill="#1b1430"/><ellipse cx="400" cy="252" rx="455" ry="178" fill="url(#nkCrowd)"/><ellipse cx="400" cy="258" rx="360" ry="128" fill="#120e22"/><ellipse cx="400" cy="258" rx="360" ry="128" fill="url(#nkCrowd)" opacity=".55"/><g fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="2"><ellipse cx="400" cy="252" rx="430" ry="163"/><ellipse cx="400" cy="254" rx="398" ry="146"/><ellipse cx="400" cy="256" rx="360" ry="128"/></g><g fill="#dbeafe" opacity=".07"><polygon points="95,112 40,340 190,340"/><polygon points="305,76 240,340 400,340"/><polygon points="520,76 400,340 560,340"/><polygon points="712,112 620,340 770,340"/></g><circle cx="95" cy="118" r="95" fill="url(#nkGlow)"/><circle cx="305" cy="82" r="105" fill="url(#nkGlow)"/><circle cx="520" cy="82" r="105" fill="url(#nkGlow)"/><circle cx="712" cy="118" r="95" fill="url(#nkGlow)"/><g fill="#ffffff"><rect x="82" y="106" width="26" height="9" rx="2"/><rect x="291" y="70" width="28" height="9" rx="2"/><rect x="506" y="70" width="28" height="9" rx="2"/><rect x="699" y="106" width="26" height="9" rx="2"/></g><path d="M0 338 L800 338 L800 520 L0 520 Z" fill="url(#nkPitch)"/><path d="M0 338 L800 338 L800 352 L0 352 Z" fill="#ffffff" opacity=".14"/><g stroke="#ffffff" stroke-opacity=".75" stroke-width="2.4" fill="none"><path d="M400 352 L400 520"/><ellipse cx="400" cy="442" rx="105" ry="26"/><path d="M0 392 L150 392 L150 470 L0 470"/><path d="M800 392 L650 392 L650 470 L800 470"/><path d="M0 352 L800 352" stroke-opacity=".35"/></g><ellipse cx="400" cy="500" rx="470" ry="120" fill="url(#nkRed)"/><rect width="800" height="520" fill="#e50914" opacity=".05"/></svg></span>
+      <span class="hero-shade"></span>
+      <span class="mc-count" id="countLive"></span>
+      <span class="hero-content">
+        <span class="hero-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="hero-text">
+          <span class="hero-bar"></span>
+          <span class="hero-title" data-i18n="tvShort">TV</span>
+          <span class="hero-sub" data-i18n="subLive">Canales en directo</span>
+          <span class="hero-tag" data-i18n="subLiveTag">Fútbol • Películas • Series • 24/7</span>
+        </span>
+      </span>
+    </button>
+    <div id="menuSide" data-count="4">
+      <button class="menu-card hidden" id="cardMovies">
+        <span class="mc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5h18M4.2 9.5 5.8 5h12.4l1.6 4.5M7 5l2 4.5M12 5l2 4.5M17 5l2 4.5M3 9.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5"/></svg></span>
+        <span class="mc-count" id="countMovies"></span>
+        <span class="mc-name" data-i18n="movies">Películas</span>
+        <span class="mc-sub" data-i18n="subMovies">Miles de títulos en HD</span>
+      </button>
+      <button class="menu-card hidden" id="cardSeries">
+        <span class="mc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><rect x="3" y="7" width="13" height="12" rx="2"/><path d="M8.6 10.6v5l4.2-2.5z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="mc-count" id="countSeries"></span>
+        <span class="mc-name" data-i18n="series">Series</span>
+        <span class="mc-sub" data-i18n="subSeries">Temporadas completas</span>
+      </button>
+      <button class="menu-card" id="cardFavs">
+        <span class="mc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.7l-5.4 2.9 1.2-5.9L3.4 9.6l6-.7z"/></svg></span>
+        <span class="mc-count" id="countFavs"></span>
+        <span class="mc-name" data-i18n="favorites">Favoritos</span>
+        <span class="mc-sub" data-i18n="subFavs">Tus canales guardados</span>
+      </button>
+      <button class="menu-card" id="cardSettings">
+        <span class="mc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M18 7h2M4 12h3M13 12h7M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.1"/><circle cx="10" cy="12" r="2.1"/><circle cx="17" cy="17" r="2.1"/></svg></span>
+        <span class="mc-name" data-i18n="settings">Ajustes</span>
+        <span class="mc-sub" data-i18n="subSettings">Configuración de la app</span>
+      </button>
+    </div>
+  </div>
+  <div id="menuHints">
+    <span><span class="hint-key">OK</span><span data-i18n="hintSelect">Seleccionar</span></span>
+    <span data-i18n="backBtn">Volver</span>
+    <span data-i18n="hintSearch">Buscar</span>
+    <span data-i18n="hintMore">Más opciones</span>
+    <span class="ver">NK Player · Web</span>
+  </div>
+  <div id="menuFoot">
+    <span class="langrow" id="menuLang"></span>
+    <button class="btn-small" id="menuRefresh" data-i18n="refresh">Actualizar lista</button>
+    <button class="btn-small" id="menuLogout" data-i18n="logout">Cerrar sesión</button>
+    <button class="btn-small" id="menuLock" data-i18n="lockApp">Bloquear la app</button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="hidden">
+  <div class="set-wrap">
+    <div class="card">
+      <h2 data-i18n="settings">Ajustes</h2>
+      <div class="set-row">
+        <span class="set-lbl" data-i18n="userLbl">Usuario</span>
+        <span class="set-val" id="setUser">—</span>
+      </div>
+      <div class="set-row">
+        <span class="set-lbl" data-i18n="expiryLbl">Caducidad</span>
+        <span class="set-val" id="setExp">—</span>
+      </div>
+      <div class="set-row">
+        <span class="set-lbl" data-i18n="serverLbl">Servidor</span>
+        <span class="set-val" id="setServer">—</span>
+      </div>
+      <div class="set-row">
+        <span class="set-lbl" data-i18n="langLbl">Idioma</span>
+        <span class="seg" id="setLang"></span>
+      </div>
+      <div class="set-row">
+        <span class="set-lbl" data-i18n="aspectLbl">Pantalla</span>
+        <span class="seg" id="setAspect"></span>
+      </div>
+      <div class="set-row">
+        <span class="set-lbl" data-i18n="refresh">Actualizar lista</span>
+        <button class="btn-small" id="setRefresh" data-i18n="refresh">Actualizar lista</button>
+      </div>
+    </div>
+    <div class="card dl-card">
+      <h2 data-i18n="dlTitle">Descarga la app</h2>
+      <p class="hint" data-i18n="dlHint">Para la mejor experiencia instala NK Player en tu Android TV, Fire TV o móvil:</p>
+      <div class="code-big">7892165</div>
+      <ol>
+        <li data-i18n="dl1">Abre la app Downloader en tu TV/box.</li>
+        <li data-i18n="dl2">Escribe el código 7892165 y pulsa Go.</li>
+        <li data-i18n="dl3">Descarga e instala NK Player.</li>
+        <li data-i18n="dl4">Introduce el código de acceso que te dio tu proveedor.</li>
+      </ol>
+    </div>
+    <button class="btn" id="settingsBack" data-i18n="backBtn">Volver</button>
+    <button class="btn-ghost" id="setLogout" data-i18n="logout">Cerrar sesión</button>
+    <button class="btn-small" id="setLock" data-i18n="lockApp">Bloquear la app</button>
+  </div>
+</section>
+
+<!-- Player -->
+<section id="player" class="hidden">
+  <div id="topbar">
+    <img src="logo.png" alt="NK">
+    <div class="title">NK <span>PLAYER</span></div>
+    <button class="btn-small" id="homeBtn" data-i18n="homeBtn">Inicio</button>
+    <div class="spacer"></div>
+    <input id="search" type="search" data-i18n-ph="searchPh" placeholder="Buscar canal…">
+  </div>
+  <div class="sectabs" id="secTabs"></div>
+  <div id="main">
+    <nav id="groups"></nav>
+    <div id="channels"></div>
+    <div id="previewCol">
+      <div id="videoWrap">
+        <video id="video" playsinline></video>
+        <div id="overlay">
+          <div class="ov-top">
+            <button class="ov-back" id="ovBack" aria-label="Volver">←</button>
+            <div class="ov-title">
+              <div class="ov-name" id="ovName">—</div>
+              <div class="ov-epg" id="ovEpg"></div>
+            </div>
+          </div>
+          <div class="ov-bottom">
+            <button id="chDown">CH −</button>
+            <button id="chUp">CH +</button>
+            <span style="flex:1"></span>
+            <button id="aspectBtn">Relleno</button>
+            <button id="fsBtn" data-i18n="fullscreen">Pantalla completa</button>
+          </div>
+        </div>
+        <div id="playMsg" class="hidden"></div>
+      </div>
+      <div id="nowPlaying">
+        <span class="nm" id="npName">—</span>
+      </div>
+    </div>
+  </div>
+  <div id="settingsBar">
+    <span class="who" id="whoInfo"></span>
+    <span style="flex:1"></span>
+    <span class="langrow" id="playerLang"></span>
+    <button class="btn-small" id="refreshBtn" data-i18n="refresh">Actualizar lista</button>
+    <button class="btn-small" id="logoutBtn" data-i18n="logout">Cerrar sesión</button>
+    <button class="btn-small" id="lockBtn2" data-i18n="lockApp">Bloquear la app</button>
+  </div>
+</section>
+
+<script id="nk-core">
+/* ===== NK Player core (pure functions, unit-tested) ===== */
+function normalizeCode(code){
+  return String(code||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+}
+function parseM3U(text){
+  var out = [], lines = String(text||"").split(/\r?\n/), cur = null;
+  for(var i=0;i<lines.length;i++){
+    var line = lines[i].trim();
+    if(line.indexOf("#EXTINF") === 0){
+      var name = line.slice(line.lastIndexOf(",")+1).trim();
+      var g = /group-title="([^"]*)"/.exec(line);
+      var logo = /tvg-logo="([^"]*)"/.exec(line);
+      cur = { name: name || "Canal", group: (g && g[1]) || "Sin grupo", logo: (logo && logo[1]) || "", url: "" };
+    } else if(line && line[0] !== "#" && cur){
+      cur.url = line; out.push(cur); cur = null;
+    }
+  }
+  return out;
+}
+function isVodGroup(group){
+  var g = String(group||"").toLowerCase();
+  return /(vod|movie|film|pel[ií]cula|serie|series|season|temporada)/.test(g);
+}
+function isSeriesGroup(group){
+  var g = String(group||"").toLowerCase();
+  return /(serie|series|season|temporada)/.test(g);
+}
+function normalizeServer(server){
+  var s = String(server||"").trim();
+  if(!s) return "";
+  if(!/^https?:\/\//i.test(s)) s = "http://" + s;
+  return s.replace(/\/+$/,"");
+}
+function xtreamApiUrl(server, user, pass, action, extra){
+  var u = normalizeServer(server) + "/player_api.php?username=" + encodeURIComponent(user||"") +
+          "&password=" + encodeURIComponent(pass||"");
+  if(action) u += "&action=" + encodeURIComponent(action);
+  if(extra) u += extra;
+  return u;
+}
+function xtreamLiveUrl(server, user, pass, streamId){
+  return normalizeServer(server) + "/live/" + encodeURIComponent(user||"") + "/" +
+         encodeURIComponent(pass||"") + "/" + streamId + ".m3u8";
+}
+function xtreamVodUrl(server, user, pass, streamId, ext){
+  return normalizeServer(server) + "/movie/" + encodeURIComponent(user||"") + "/" +
+         encodeURIComponent(pass||"") + "/" + streamId + "." + (ext || "mp4");
+}
+function xtreamEpisodeUrl(server, user, pass, episodeId, ext){
+  return normalizeServer(server) + "/series/" + encodeURIComponent(user||"") + "/" +
+         encodeURIComponent(pass||"") + "/" + episodeId + "." + (ext || "mp4");
+}
+function catMap(cats){
+  var m = {};
+  (cats||[]).forEach(function(c){ if(c && c.category_id != null) m[String(c.category_id)] = c.category_name || ""; });
+  return m;
+}
+function parseXtreamLive(cats, streams, server, user, pass){
+  var m = catMap(cats), out = [];
+  (streams||[]).forEach(function(s){
+    if(!s || s.stream_id == null) return;
+    out.push({
+      name: s.name || "Canal",
+      group: m[String(s.category_id)] || "Sin grupo",
+      logo: s.stream_icon || "",
+      url: xtreamLiveUrl(server, user, pass, s.stream_id),
+      kind: "live",
+      streamId: s.stream_id,
+      epgId: s.epg_channel_id || ""
+    });
+  });
+  return out;
+}
+function parseXtreamVod(cats, streams, server, user, pass){
+  var m = catMap(cats), out = [];
+  (streams||[]).forEach(function(s){
+    if(!s || s.stream_id == null) return;
+    out.push({
+      name: s.name || "Película",
+      group: m[String(s.category_id)] || "Sin grupo",
+      logo: s.stream_icon || "",
+      url: xtreamVodUrl(server, user, pass, s.stream_id, s.container_extension),
+      kind: "movies",
+      streamId: s.stream_id
+    });
+  });
+  return out;
+}
+function parseXtreamSeries(cats, series){
+  var m = catMap(cats), out = [];
+  (series||[]).forEach(function(s){
+    if(!s || s.series_id == null) return;
+    out.push({
+      name: s.name || "Serie",
+      group: m[String(s.category_id)] || "Sin grupo",
+      logo: s.cover || "",
+      url: "",
+      kind: "series",
+      seriesId: s.series_id,
+      isSeries: true
+    });
+  });
+  return out;
+}
+function parseSeriesEpisodes(info, seriesName, server, user, pass){
+  var out = [], eps = (info && info.episodes) || {};
+  Object.keys(eps).sort(function(a,b){ return (+a||0)-(+b||0); }).forEach(function(season){
+    (eps[season]||[]).forEach(function(ep){
+      if(!ep || ep.id == null) return;
+      var sn = ("0"+(ep.season||season)).slice(-2), en = ("0"+(ep.episode_num||"")).slice(-2);
+      out.push({
+        name: (seriesName ? seriesName + " " : "") + "S" + sn + "E" + en + (ep.title ? " " + ep.title : ""),
+        group: seriesName || "Serie",
+        logo: (ep.info && ep.info.movie_image) || "",
+        url: xtreamEpisodeUrl(server, user, pass, ep.id, ep.container_extension),
+        kind: "series",
+        streamId: ep.id
+      });
+    });
+  });
+  return out;
+}
+function aspectCss(mode){
+  if(mode === "ajuste") return { objectFit:"contain", transform:"none" };
+  if(mode === "zoom") return { objectFit:"cover", transform:"scale(1.3)" };
+  return { objectFit:"cover", transform:"none" }; /* relleno: fill the whole picture */
+}
+function nextAspect(mode){
+  if(mode === "relleno") return "ajuste";
+  if(mode === "ajuste") return "zoom";
+  return "relleno";
+}
+function overlayShouldHide(lastInteract, now, delay, playing){
+  if(!playing) return false;
+  return (now - lastInteract) >= delay;
+}
+function configPlaylistUrl(cfg){
+  if(!cfg) return "";
+  if(typeof cfg.playlist_url === "string" && cfg.playlist_url) return cfg.playlist_url;
+  if(typeof cfg.playlist === "string" && cfg.playlist) return cfg.playlist;
+  if(cfg.playlist && typeof cfg.playlist.url === "string") return cfg.playlist.url;
+  return "";
+}
+</script>
+
+<script>
+/* ===== NK Player public web app ===== */
+var BUILTIN_CODE_SHA256 = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+var BUILTIN_CODE_VERSION = 1;
+var BUILTIN_SERVER = "http://tv.business-cloud-8.ru";
+var OVERLAY_DELAY = 3000;
+
+var I18N = {
+  es:{gateTitle:"Código de acceso",gateHint:"Introduce el código que te dio tu proveedor para entrar en NK Player.",enter:"Entrar",wrongCode:"Código incorrecto.",loginTitle:"Iniciar sesión",loginHint:"Entra con el usuario y la contraseña de tu suscripción.",userLbl:"Usuario",passLbl:"Contraseña",serverLbl:"Servidor",loginBtn:"Entrar",loggingIn:"Entrando…",nkListBtn:"Lista NK",orTxt:"o",m3uLbl:"URL de lista M3U",m3uBtn:"Cargar M3U",badCreds:"Usuario o contraseña incorrectos.",needCreds:"Escribe tu usuario y tu contraseña.",needM3u:"Escribe la URL de tu lista M3U.",corsErr:"El navegador bloqueó la conexión con tu servidor. Prueba la app NK Player en Android/TV con el código Downloader 7892165.",serverErr:"El servidor no respondió. Revisa tu conexión e inténtalo otra vez.",accountOff:"Tu suscripción no está activa. Contacta con tu proveedor.",dlTitle:"Descarga la app",dlHint:"Para la mejor experiencia instala NK Player en tu Android TV, Fire TV o móvil:",dl1:"Abre la app Downloader en tu TV/box.",dl2:"Escribe el código 7892165 y pulsa Go.",dl3:"Descarga e instala NK Player.",dl4:"Introduce el código de acceso que te dio tu proveedor.",lockApp:"Bloquear la app",logout:"Cerrar sesión",searchPh:"Buscar canal…",fullscreen:"Pantalla completa",refresh:"Actualizar lista",live:"TV en directo",tvShort:"TV",movies:"Películas",series:"Series",favorites:"Favoritos",all:"Todos",noChannels:"Sin canales.",noEpg:"Sin EPG",streamBlocked:"El navegador bloqueó este canal (stream http en página https). Prueba la app NK Player en Android/TV con el código Downloader 7892165.",streamFail:"No se pudo reproducir este canal.",loadingList:"Cargando lista…",listFail:"No se pudo cargar la lista de canales.",expires:"Caduca: {date}",backSeries:"← Series",aspectAjuste:"Ajuste",aspectZoom:"Zoom",aspectRelleno:"Relleno",settings:"Ajustes",subLive:"Canales en directo",subLiveTag:"Fútbol • Películas • Series • 24/7",subMovies:"Miles de títulos en HD",subSeries:"Temporadas completas",subFavs:"Tus canales guardados",subSettings:"Configuración de la app",hintSelect:"Seleccionar",hintSearch:"Buscar",hintMore:"Más opciones",expiryLbl:"Caducidad",langLbl:"Idioma",aspectLbl:"Pantalla",backBtn:"Volver",homeBtn:"Inicio",noExpiry:"Sin fecha"},
+  fr:{gateTitle:"Code d'accès",gateHint:"Entre le code donné par ton fournisseur pour entrer dans NK Player.",enter:"Entrer",wrongCode:"Code incorrect.",loginTitle:"Connexion",loginHint:"Entre le nom d'utilisateur et le mot de passe de ton abonnement.",userLbl:"Utilisateur",passLbl:"Mot de passe",serverLbl:"Serveur",loginBtn:"Entrer",loggingIn:"Connexion…",nkListBtn:"Liste NK",orTxt:"ou",m3uLbl:"URL de la liste M3U",m3uBtn:"Charger M3U",badCreds:"Utilisateur ou mot de passe incorrect.",needCreds:"Écris ton utilisateur et ton mot de passe.",needM3u:"Écris l'URL de ta liste M3U.",corsErr:"Le navigateur a bloqué la connexion à ton serveur. Essaie l'app NK Player sur Android/TV avec le code Downloader 7892165.",serverErr:"Le serveur n'a pas répondu. Vérifie ta connexion et réessaie.",accountOff:"Ton abonnement n'est pas actif. Contacte ton fournisseur.",dlTitle:"Télécharge l'app",dlHint:"Pour la meilleure expérience, installe NK Player sur ton Android TV, Fire TV ou mobile :",dl1:"Ouvre l'app Downloader sur ta TV/box.",dl2:"Écris le code 7892165 et appuie sur Go.",dl3:"Télécharge et installe NK Player.",dl4:"Entre le code d'accès donné par ton fournisseur.",lockApp:"Bloquer l'app",logout:"Se déconnecter",searchPh:"Chercher une chaîne…",fullscreen:"Plein écran",refresh:"Actualiser la liste",live:"TV en direct",tvShort:"TV",movies:"Films",series:"Séries",favorites:"Favoris",all:"Toutes",noChannels:"Aucune chaîne.",noEpg:"Sans EPG",streamBlocked:"Le navigateur a bloqué cette chaîne (flux http sur page https). Essaie l'app NK Player sur Android/TV avec le code Downloader 7892165.",streamFail:"Impossible de lire cette chaîne.",loadingList:"Chargement de la liste…",listFail:"Impossible de charger la liste des chaînes.",expires:"Expire : {date}",backSeries:"← Séries",aspectAjuste:"Ajusté",aspectZoom:"Zoom",aspectRelleno:"Plein",settings:"Réglages",subLive:"Chaînes en direct",subLiveTag:"Football • Films • Séries • 24/7",subMovies:"Des milliers de titres en HD",subSeries:"Saisons complètes",subFavs:"Tes chaînes enregistrées",subSettings:"Configuration de l'app",hintSelect:"Sélectionner",hintSearch:"Rechercher",hintMore:"Plus d'options",expiryLbl:"Expiration",langLbl:"Langue",aspectLbl:"Écran",backBtn:"Retour",homeBtn:"Accueil",noExpiry:"Sans date"},
+  en:{gateTitle:"Access code",gateHint:"Enter the code your provider gave you to enter NK Player.",enter:"Enter",wrongCode:"Incorrect code.",loginTitle:"Sign in",loginHint:"Sign in with your subscription username and password.",userLbl:"Username",passLbl:"Password",serverLbl:"Server",loginBtn:"Sign in",loggingIn:"Signing in…",nkListBtn:"NK playlist",orTxt:"or",m3uLbl:"M3U playlist URL",m3uBtn:"Load M3U",badCreds:"Incorrect username or password.",needCreds:"Type your username and password.",needM3u:"Type your M3U playlist URL.",corsErr:"The browser blocked the connection to your server. Try the NK Player app on Android/TV with Downloader code 7892165.",serverErr:"The server did not answer. Check your connection and try again.",accountOff:"Your subscription is not active. Contact your provider.",dlTitle:"Download the app",dlHint:"For the best experience install NK Player on your Android TV, Fire TV or phone:",dl1:"Open the Downloader app on your TV/box.",dl2:"Type code 7892165 and press Go.",dl3:"Download and install NK Player.",dl4:"Enter the access code your provider gave you.",lockApp:"Lock the app",logout:"Sign out",searchPh:"Search channel…",fullscreen:"Fullscreen",refresh:"Refresh list",live:"Live TV",tvShort:"TV",movies:"Movies",series:"Series",favorites:"Favorites",all:"All",noChannels:"No channels.",noEpg:"No EPG",streamBlocked:"The browser blocked this channel (http stream on an https page). Try the NK Player app on Android/TV with Downloader code 7892165.",streamFail:"Could not play this channel.",loadingList:"Loading list…",listFail:"Could not load the channel list.",expires:"Expires: {date}",backSeries:"← Series",aspectAjuste:"Fit",aspectZoom:"Zoom",aspectRelleno:"Fill",settings:"Settings",subLive:"Live channels",subLiveTag:"Football • Movies • Series • 24/7",subMovies:"Thousands of titles in HD",subSeries:"Complete seasons",subFavs:"Your saved channels",subSettings:"App settings",hintSelect:"Select",hintSearch:"Search",hintMore:"More options",expiryLbl:"Expiry",langLbl:"Language",aspectLbl:"Screen",backBtn:"Back",homeBtn:"Home",noExpiry:"No date"}
+};
+var lang = localStorage.getItem("nk_lang") || "es";
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.es[k] || k; }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+  ["gateLang","homeLang","playerLang","menuLang"].forEach(function(id){
+    var box = document.getElementById(id); if(!box) return;
+    box.innerHTML = "";
+    ["es","fr","en"].forEach(function(l){
+      var b = document.createElement("button");
+      b.textContent = l.toUpperCase(); if(l===lang) b.className="on";
+      b.onclick = function(){ lang=l; localStorage.setItem("nk_lang",l); applyLang(); renderSections(); renderGroups(); renderChannels(); paintAspect(); paintMenu(); paintSettings(); };
+      box.appendChild(b);
+    });
+  });
+}
+
+/* ---------- helpers ---------- */
+function sha256Hex(str){
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf),function(x){ return ("0"+x.toString(16)).slice(-2); }).join("");
+  });
+}
+function show(id){
+  ["gate","home","menu","settings","player"].forEach(function(s){
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+}
+
+/* ---------- gate ---------- */
+var requiredHash = BUILTIN_CODE_SHA256, requiredVersion = BUILTIN_CODE_VERSION;
+function gateUnlocked(){
+  return localStorage.getItem("nk_gate_v") === String(requiredVersion) && localStorage.getItem("nk_gate_ok") === "1";
+}
+function tryGate(){
+  var code = normalizeCode(document.getElementById("gateCode").value);
+  sha256Hex(code).then(function(h){
+    if(h === requiredHash){
+      localStorage.setItem("nk_gate_ok","1"); localStorage.setItem("nk_gate_v",String(requiredVersion));
+      document.getElementById("gateErr").textContent = "";
+      enterApp();
+    } else {
+      document.getElementById("gateErr").textContent = t("wrongCode");
+    }
+  });
+}
+function lockApp(){
+  localStorage.removeItem("nk_gate_ok");
+  stopPlayback();
+  show("gate");
+}
+document.getElementById("gateBtn").onclick = tryGate;
+document.getElementById("gateCode").addEventListener("keydown",function(e){ if(e.key==="Enter") tryGate(); });
+document.getElementById("lockBtn1").onclick = lockApp;
+document.getElementById("lockBtn2").onclick = lockApp;
+
+/* ---------- remote config ---------- */
+function configFetch(file){
+  return fetch(file + "?t=" + Date.now(), { cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("cfg "+r.status); return r.json(); });
+}
+var remoteServer = BUILTIN_SERVER, remotePlaylist = "";
+function fetchConfig(){
+  return configFetch("config.json").then(function(cfg){
+    localStorage.setItem("nk_config", JSON.stringify(cfg));
+    applyConfig(cfg);
+  }).catch(function(){
+    var c = localStorage.getItem("nk_config");
+    if(c){ try{ applyConfig(JSON.parse(c)); }catch(e){} }
+  });
+}
+function applyConfig(cfg){
+  if(cfg && cfg.access_code && cfg.access_code.version > BUILTIN_CODE_VERSION && /^[0-9a-f]{64}$/.test(cfg.access_code.sha256||"")){
+    requiredHash = cfg.access_code.sha256; requiredVersion = cfg.access_code.version;
+    if(localStorage.getItem("nk_gate_ok")==="1" && !gateUnlocked()) show("gate");
+  }
+  if(cfg && cfg.xtream_server) remoteServer = normalizeServer(cfg.xtream_server);
+  remotePlaylist = configPlaylistUrl(cfg);
+  var srv = document.getElementById("loginServer");
+  if(srv && !srv.value) srv.value = remoteServer;
+  var nkBtn = document.getElementById("nkListBtn");
+  if(nkBtn) nkBtn.classList.toggle("hidden", !remotePlaylist);
+  if(cfg && cfg.message){
+    var seen = localStorage.getItem("nk_msg_v");
+    if(seen !== String(cfg.version||"")){
+      document.getElementById("bannerText").textContent = cfg.message;
+      document.getElementById("banner").classList.remove("hidden");
+      document.getElementById("bannerClose").onclick = function(){
+        document.getElementById("banner").classList.add("hidden");
+        localStorage.setItem("nk_msg_v", String(cfg.version||""));
+      };
+    }
+  }
+}
+
+/* ---------- session / content ---------- */
+var session = null; /* {type:"xtream", server, user, pass} | {type:"m3u", url} */
+var channels = [], seriesList = [], episodeList = null, curSeriesName = "";
+var curSection = "live", curGroup = "__all__", curChan = null, hls = null, triedHttps = false;
+var accountInfo = "", accountUser = "", accountExp = "";
+
+function favorites(){ try{ return JSON.parse(localStorage.getItem("nk_favs")||"[]"); }catch(e){ return []; } }
+function toggleFav(url){
+  var f = favorites(), i = f.indexOf(url);
+  if(i>=0) f.splice(i,1); else f.push(url);
+  localStorage.setItem("nk_favs", JSON.stringify(f));
+  renderChannels();
+}
+function sectionOf(ch){
+  if(ch.kind) return ch.kind;
+  return isSeriesGroup(ch.group) ? "series" : (isVodGroup(ch.group) ? "movies" : "live");
+}
+function currentList(){ return episodeList || channels; }
+function hasSection(s){
+  if(s === "series" && seriesList.length) return true;
+  return channels.some(function(c){ return sectionOf(c)===s; });
+}
+function renderSections(){
+  var box = document.getElementById("secTabs"); box.innerHTML = "";
+  var secs = ["live"];
+  if(hasSection("movies")) secs.push("movies");
+  if(hasSection("series")) secs.push("series");
+  secs.push("favorites");
+  secs.forEach(function(s){
+    var b = document.createElement("button");
+    b.textContent = t(s); if(s===curSection) b.className="on";
+    b.onclick = function(){ curSection=s; curGroup="__all__"; episodeList=null; renderSections(); renderGroups(); renderChannels(); };
+    box.appendChild(b);
+  });
+}
+function visibleChannels(){
+  var q = (document.getElementById("search").value||"").toLowerCase();
+  var favs = favorites();
+  if(episodeList){
+    return episodeList.filter(function(c){ return !q || c.name.toLowerCase().indexOf(q)>=0; });
+  }
+  var base = (curSection === "series" && seriesList.length && session && session.type === "xtream") ? seriesList : channels;
+  return base.filter(function(c){
+    if(curSection==="favorites"){ if(favs.indexOf(c.url)<0) return false; }
+    else if(sectionOf(c)!==curSection) return false;
+    if(curGroup!=="__all__" && c.group!==curGroup) return false;
+    if(q && c.name.toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+}
+function renderGroups(){
+  var box = document.getElementById("groups"); box.innerHTML = "";
+  if(episodeList){
+    var back = document.createElement("button");
+    back.className = "group on"; back.textContent = t("backSeries");
+    back.onclick = function(){ episodeList=null; curGroup="__all__"; renderGroups(); renderChannels(); };
+    box.appendChild(back);
+    return;
+  }
+  var base = (curSection === "series" && seriesList.length && session && session.type === "xtream") ? seriesList : channels;
+  var seen = {}, groups = [];
+  base.forEach(function(c){
+    if(curSection!=="favorites" && sectionOf(c)!==curSection) return;
+    if(!seen[c.group]){ seen[c.group]=1; groups.push(c.group); }
+  });
+  var mk = function(label, val){
+    var b = document.createElement("button");
+    b.className = "group" + (curGroup===val ? " on" : "");
+    b.textContent = label;
+    b.onclick = function(){ curGroup=val; renderGroups(); renderChannels(); };
+    box.appendChild(b);
+  };
+  mk(t("all"), "__all__");
+  groups.forEach(function(g){ mk(g, g); });
+}
+function renderChannels(){
+  var box = document.getElementById("channels"); box.innerHTML = "";
+  var list = visibleChannels(), favs = favorites();
+  if(!list.length){ box.innerHTML = '<div class="empty">'+t("noChannels")+'</div>'; return; }
+  list.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.className = "chan" + (curChan===c ? " on" : "");
+    var num = document.createElement("span"); num.className="num"; num.textContent = i+1;
+    var img = document.createElement("img"); img.alt=""; img.loading="lazy";
+    if(c.logo) img.src = c.logo; else img.style.visibility="hidden";
+    img.onerror = function(){ img.style.visibility="hidden"; };
+    var nm = document.createElement("span"); nm.className="nm"; nm.textContent = c.name;
+    if(c.epgNow){ var ep = document.createElement("span"); ep.className="epg"; ep.textContent = c.epgNow; nm.appendChild(ep); }
+    var fv = document.createElement("span"); fv.className = "fav" + (favs.indexOf(c.url)>=0 ? " on":""); fv.textContent = "★";
+    fv.onclick = function(e){ e.stopPropagation(); if(c.url) toggleFav(c.url); };
+    b.appendChild(num); b.appendChild(img); b.appendChild(nm); b.appendChild(fv);
+    b.onclick = function(){ if(c.isSeries) openSeries(c); else playChannel(c); };
+    b.ondblclick = function(){ if(!c.isSeries) goFullscreen(); };
+    box.appendChild(b);
+  });
+}
+document.getElementById("search").addEventListener("input", renderChannels);
+
+/* ---------- playback ---------- */
+function showPlayMsg(msg){
+  var el = document.getElementById("playMsg");
+  if(!msg){ el.classList.add("hidden"); el.textContent=""; return; }
+  el.textContent = msg; el.classList.remove("hidden");
+}
+function stopPlayback(){
+  var v = document.getElementById("video");
+  if(hls){ try{ hls.destroy(); }catch(e){} hls=null; }
+  v.pause(); v.removeAttribute("src"); v.load();
+}
+function playUrl(url){
+  var v = document.getElementById("video");
+  stopPlayback(); showPlayMsg("");
+  var isHls = /\.m3u8(\?|$)/i.test(url);
+  if(isHls && window.Hls && Hls.isSupported()){
+    hls = new Hls({ maxBufferLength:12, maxMaxBufferLength:20, startLevel:0, capLevelToPlayerSize:true, liveSyncDurationCount:2, enableWorker:true });
+    hls.loadSource(url); hls.attachMedia(v);
+    hls.on(Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
+    hls.on(Hls.Events.ERROR, function(ev, data){ if(data && data.fatal) onPlayError(url); });
+  } else {
+    v.src = url;
+    v.play().catch(function(){ onPlayError(url); });
+    v.onerror = function(){ onPlayError(url); };
+  }
+}
+function onPlayError(url){
+  if(!triedHttps && /^http:\/\//i.test(url) && location.protocol === "https:"){
+    triedHttps = true;
+    playUrl(url.replace(/^http:\/\//i, "https://"));
+    return;
+  }
+  showPlayMsg(/^http:\/\//i.test(url) && location.protocol === "https:" ? t("streamBlocked") : t("streamFail"));
+  pokeOverlay();
+}
+function playChannel(c){
+  curChan = c; triedHttps = false;
+  document.getElementById("npName").textContent = c.name;
+  document.getElementById("ovName").textContent = c.name;
+  document.getElementById("ovEpg").textContent = c.epgNow || (sectionOf(c)==="live" ? t("noEpg") : "");
+  renderChannels();
+  pokeOverlay();
+  playUrl(c.url);
+  if(session && session.type === "xtream" && c.streamId != null && sectionOf(c) === "live") fetchEpg(c);
+}
+function zap(dir){
+  var list = visibleChannels().filter(function(c){ return !c.isSeries; });
+  if(!list.length) return;
+  var i = list.indexOf(curChan);
+  i = i < 0 ? 0 : (i + dir + list.length) % list.length;
+  playChannel(list[i]);
+}
+document.getElementById("chUp").onclick = function(){ zap(1); };
+document.getElementById("chDown").onclick = function(){ zap(-1); };
+function goFullscreen(){
+  var wrap = document.getElementById("videoWrap");
+  var v = document.getElementById("video");
+  var p = (wrap.requestFullscreen ? wrap.requestFullscreen() : (v.requestFullscreen ? v.requestFullscreen() : null));
+  if(p && p.catch) p.catch(function(){});
+  if(screen.orientation && screen.orientation.lock){ screen.orientation.lock("landscape").catch(function(){}); }
+  pokeOverlay();
+}
+document.getElementById("fsBtn").onclick = goFullscreen;
+document.getElementById("ovBack").onclick = function(){
+  if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
+  else { showMenu(); }
+};
+
+/* ---------- overlay auto-hide ---------- */
+var overlayTimer = null, lastInteract = Date.now();
+function paintOverlay(){
+  var v = document.getElementById("video");
+  var playing = v && !v.paused && !v.ended && v.readyState > 2;
+  var hide = overlayShouldHide(lastInteract, Date.now(), OVERLAY_DELAY, playing);
+  document.getElementById("overlay").classList.toggle("ov-hidden", hide);
+}
+function pokeOverlay(){
+  lastInteract = Date.now();
+  document.getElementById("overlay").classList.remove("ov-hidden");
+  if(overlayTimer) clearTimeout(overlayTimer);
+  overlayTimer = setTimeout(paintOverlay, OVERLAY_DELAY + 50);
+}
+["click","touchstart","mousemove","keydown"].forEach(function(ev){
+  document.getElementById("videoWrap").addEventListener(ev, pokeOverlay, { passive:true });
+});
+document.getElementById("video").addEventListener("play", pokeOverlay);
+document.getElementById("video").addEventListener("pause", function(){
+  if(overlayTimer) clearTimeout(overlayTimer);
+  document.getElementById("overlay").classList.remove("ov-hidden");
+});
+document.getElementById("video").addEventListener("dblclick", goFullscreen);
+
+/* ---------- aspect (default: Relleno / fill) ---------- */
+var aspect = localStorage.getItem("nk_aspect") || "relleno";
+if(["ajuste","zoom","relleno"].indexOf(aspect) < 0) aspect = "relleno";
+function paintAspect(){
+  var v = document.getElementById("video");
+  var css = aspectCss(aspect);
+  v.style.objectFit = css.objectFit;
+  v.style.transform = css.transform;
+  document.getElementById("aspectBtn").textContent =
+    aspect === "ajuste" ? t("aspectAjuste") : (aspect === "zoom" ? t("aspectZoom") : t("aspectRelleno"));
+}
+document.getElementById("aspectBtn").onclick = function(){
+  aspect = nextAspect(aspect);
+  localStorage.setItem("nk_aspect", aspect);
+  paintAspect(); pokeOverlay();
+};
+
+/* ---------- Xtream ---------- */
+function xtreamFetch(url){
+  return fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  });
+}
+function fetchEpg(c){
+  var url = xtreamApiUrl(session.server, session.user, session.pass, "get_short_epg", "&stream_id=" + c.streamId + "&limit=1");
+  xtreamFetch(url).then(function(data){
+    var list = (data && data.epg_listings) || [];
+    if(list.length && list[0].title){
+      var title = list[0].title;
+      try{ title = decodeURIComponent(escape(atob(title))); }catch(e){}
+      c.epgNow = title;
+      if(curChan === c) document.getElementById("ovEpg").textContent = title;
+      renderChannels();
+    }
+  }).catch(function(){});
+}
+function openSeries(c){
+  if(!session || session.type !== "xtream") return;
+  var url = xtreamApiUrl(session.server, session.user, session.pass, "get_series_info", "&series_id=" + c.seriesId);
+  xtreamFetch(url).then(function(info){
+    episodeList = parseSeriesEpisodes(info, c.name, session.server, session.user, session.pass);
+    curSeriesName = c.name;
+    renderGroups(); renderChannels();
+    if(episodeList.length) playChannel(episodeList[0]);
+  }).catch(function(){ showPlayMsg(t("listFail")); });
+}
+function loadXtream(server, user, pass){
+  server = normalizeServer(server);
+  return xtreamFetch(xtreamApiUrl(server, user, pass, null)).then(function(auth){
+    var ui = auth && auth.user_info;
+    if(!ui || String(ui.auth) !== "1") throw new Error("badcreds");
+    if(ui.status && String(ui.status).toLowerCase() !== "active") throw new Error("off");
+    accountUser = user;
+    accountExp = ui.exp_date ? new Date(ui.exp_date*1000).toISOString().slice(0,10) : "";
+    accountInfo = user + (accountExp ? " · " + t("expires").replace("{date}", accountExp) : "");
+    var get = function(action){ return xtreamFetch(xtreamApiUrl(server, user, pass, action)).catch(function(){ return []; }); };
+    return Promise.all([
+      get("get_live_categories"), get("get_live_streams"),
+      get("get_vod_categories"), get("get_vod_streams"),
+      get("get_series_categories"), get("get_series")
+    ]).then(function(r){
+      channels = parseXtreamLive(r[0], r[1], server, user, pass)
+        .concat(parseXtreamVod(r[2], r[3], server, user, pass));
+      seriesList = parseXtreamSeries(r[4], r[5]);
+      if(!channels.length && !seriesList.length) throw new Error("empty");
+    });
+  });
+}
+function loadM3u(url){
+  return fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.text();
+  }).then(function(text){
+    channels = parseM3U(text);
+    seriesList = [];
+    if(!channels.length) throw new Error("empty");
+  });
+}
+function enterPlayer(){
+  document.getElementById("whoInfo").textContent = accountInfo;
+  paintAspect();
+  showMenu();
+}
+function showMenu(){
+  stopPlayback();
+  paintMenu();
+  show("menu");
+}
+function openSection(s){
+  curSection = s; curGroup = "__all__"; episodeList = null;
+  show("player");
+  renderSections(); renderGroups(); renderChannels();
+  var list = visibleChannels().filter(function(c){ return !c.isSeries; });
+  if(list.length) playChannel(list[0]);
+  else { document.getElementById("npName").textContent = "—"; document.getElementById("ovName").textContent = "—"; document.getElementById("ovEpg").textContent = ""; pokeOverlay(); }
+}
+function paintMenu(){
+  document.getElementById("chipUser").textContent = accountUser || (session && session.type === "m3u" ? "M3U" : "NK Player");
+  document.getElementById("chipExp").textContent = accountExp ? " • " + t("expires").replace("{date}", accountExp) : "";
+  var nLive = channels.filter(function(c){ return sectionOf(c)==="live"; }).length;
+  var nMovies = channels.filter(function(c){ return sectionOf(c)==="movies"; }).length;
+  var nSeries = seriesList.length || channels.filter(function(c){ return sectionOf(c)==="series"; }).length;
+  document.getElementById("countLive").textContent = nLive ? String(nLive) : "";
+  document.getElementById("countMovies").textContent = nMovies ? String(nMovies) : "";
+  document.getElementById("countSeries").textContent = nSeries ? String(nSeries) : "";
+  document.getElementById("countFavs").textContent = favorites().length ? String(favorites().length) : "";
+  document.getElementById("cardMovies").classList.toggle("hidden", !nMovies);
+  document.getElementById("cardSeries").classList.toggle("hidden", !nSeries);
+  document.getElementById("menuSide").dataset.count = String(2 + (nMovies?1:0) + (nSeries?1:0));
+  paintClock();
+}
+function paintClock(){
+  var now = new Date();
+  var hh = ("0"+now.getHours()).slice(-2), mm = ("0"+now.getMinutes()).slice(-2), ss = ("0"+now.getSeconds()).slice(-2);
+  document.getElementById("clockTime").textContent = hh + ":" + mm + ":" + ss;
+  try{
+    document.getElementById("clockDate").textContent =
+      now.toLocaleDateString(lang === "es" ? "es-ES" : (lang === "fr" ? "fr-FR" : "en-GB"),
+        { weekday:"long", day:"numeric", month:"long" });
+  }catch(e){ document.getElementById("clockDate").textContent = now.toDateString(); }
+}
+setInterval(paintClock, 1000);
+function paintSettings(){
+  document.getElementById("setUser").textContent = accountUser || (session && session.type === "m3u" ? "M3U" : "—");
+  document.getElementById("setExp").textContent = accountExp || t("noExpiry");
+  document.getElementById("setServer").textContent = (session && session.server) || (session && session.url) || remoteServer;
+  var lb = document.getElementById("setLang"); lb.innerHTML = "";
+  ["es","fr","en"].forEach(function(l){
+    var b = document.createElement("button");
+    b.textContent = l.toUpperCase(); if(l===lang) b.className="on";
+    b.onclick = function(){ lang=l; localStorage.setItem("nk_lang",l); applyLang(); paintSettings(); paintMenu(); renderSections(); renderGroups(); renderChannels(); paintAspect(); };
+    lb.appendChild(b);
+  });
+  var ab = document.getElementById("setAspect"); ab.innerHTML = "";
+  [["ajuste","aspectAjuste"],["zoom","aspectZoom"],["relleno","aspectRelleno"]].forEach(function(pair){
+    var b = document.createElement("button");
+    b.textContent = t(pair[1]); if(aspect===pair[0]) b.className="on";
+    b.onclick = function(){ aspect=pair[0]; localStorage.setItem("nk_aspect",aspect); paintAspect(); paintSettings(); };
+    ab.appendChild(b);
+  });
+}
+document.getElementById("homeBtn").onclick = function(){ showMenu(); };
+document.getElementById("cardLive").onclick = function(){ openSection("live"); };
+document.getElementById("cardMovies").onclick = function(){ openSection("movies"); };
+document.getElementById("cardSeries").onclick = function(){ openSection("series"); };
+document.getElementById("cardFavs").onclick = function(){ openSection("favorites"); };
+document.getElementById("cardSettings").onclick = function(){ paintSettings(); show("settings"); };
+document.getElementById("settingsBack").onclick = function(){ showMenu(); };
+document.getElementById("menuLock").onclick = lockApp;
+document.getElementById("setLock").onclick = lockApp;
+function doLogout(){
+  stopPlayback();
+  session = null; channels = []; seriesList = []; episodeList = null; curChan = null;
+  accountInfo = ""; accountUser = ""; accountExp = "";
+  localStorage.removeItem("nk_xtream"); localStorage.removeItem("nk_m3u_url");
+  show("home");
+}
+document.getElementById("menuLogout").onclick = doLogout;
+document.getElementById("setLogout").onclick = doLogout;
+function doRefresh(){
+  if(!session) return;
+  var done = function(){ paintMenu(); renderSections(); renderGroups(); renderChannels(); };
+  if(session.type === "xtream"){
+    loadXtream(session.server, session.user, session.pass).then(done).catch(function(){ showPlayMsg(t("listFail")); });
+  } else {
+    loadM3u(session.url).then(done).catch(function(){ showPlayMsg(t("listFail")); });
+  }
+}
+document.getElementById("menuRefresh").onclick = doRefresh;
+document.getElementById("setRefresh").onclick = doRefresh;
+function homeError(err){
+  var msg = t("serverErr");
+  if(err && err.message === "badcreds") msg = t("badCreds");
+  else if(err && err.message === "off") msg = t("accountOff");
+  else if(err && err.message === "empty") msg = t("listFail");
+  else if(err && (err instanceof TypeError || err.name === "TypeError")) msg = t("corsErr");
+  document.getElementById("homeErr").textContent = msg;
+}
+function doLogin(){
+  var user = document.getElementById("loginUser").value.trim();
+  var pass = document.getElementById("loginPass").value;
+  var server = normalizeServer(document.getElementById("loginServer").value || remoteServer);
+  if(!user || !pass){ document.getElementById("homeErr").textContent = t("needCreds"); return; }
+  var btn = document.getElementById("loginBtn");
+  btn.disabled = true; btn.textContent = t("loggingIn");
+  document.getElementById("homeErr").textContent = "";
+  loadXtream(server, user, pass).then(function(){
+    session = { type:"xtream", server:server, user:user, pass:pass };
+    localStorage.setItem("nk_xtream", JSON.stringify(session));
+    localStorage.removeItem("nk_m3u_url");
+    enterPlayer();
+  }).catch(homeError).then(function(){ btn.disabled=false; btn.textContent=t("loginBtn"); });
+}
+function doM3u(url){
+  url = String(url||"").trim();
+  if(!url){ document.getElementById("homeErr").textContent = t("needM3u"); return; }
+  document.getElementById("homeErr").textContent = t("loadingList");
+  loadM3u(url).then(function(){
+    session = { type:"m3u", url:url };
+    accountInfo = ""; accountUser = ""; accountExp = "";
+    localStorage.setItem("nk_m3u_url", url);
+    localStorage.removeItem("nk_xtream");
+    enterPlayer();
+  }).catch(function(err){
+    document.getElementById("homeErr").textContent = (err && (err instanceof TypeError || err.name === "TypeError")) ? t("corsErr") : t("listFail");
+  });
+}
+document.getElementById("loginBtn").onclick = doLogin;
+document.getElementById("loginPass").addEventListener("keydown",function(e){ if(e.key==="Enter") doLogin(); });
+document.getElementById("m3uBtn").onclick = function(){ doM3u(document.getElementById("m3uUrl").value); };
+document.getElementById("nkListBtn").onclick = function(){ if(remotePlaylist) doM3u(remotePlaylist); };
+document.getElementById("logoutBtn").onclick = doLogout;
+document.getElementById("refreshBtn").onclick = doRefresh;
+
+/* ---------- boot ---------- */
+function enterApp(){
+  fetchConfig().then(function(){
+    if(!gateUnlocked()){ show("gate"); return; }
+    var saved = null;
+    try{ saved = JSON.parse(localStorage.getItem("nk_xtream")||"null"); }catch(e){}
+    var savedM3u = localStorage.getItem("nk_m3u_url") || "";
+    if(saved && saved.user){
+      document.getElementById("loginUser").value = saved.user;
+      document.getElementById("loginPass").value = saved.pass || "";
+      document.getElementById("loginServer").value = saved.server || remoteServer;
+      show("home");
+      doLogin();
+    } else if(savedM3u){
+      document.getElementById("m3uUrl").value = savedM3u;
+      show("home");
+      doM3u(savedM3u);
+    } else {
+      show("home");
+    }
+  });
+}
+localStorage.removeItem("nk_mac");
+localStorage.removeItem("nk_clients");
+applyLang();
+paintAspect();
+fetchConfig().then(function(){
+  if(gateUnlocked()) enterApp(); else show("gate");
+});
+</script>
+</body>
+</html>
