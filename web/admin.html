@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NK Player — Admin</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#0b0f1a; color:#f2f4f8; }
+  .wrap { max-width:900px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:24px; } h2 { font-size:18px; margin:28px 0 10px; }
+  .card { background:#141c2e; border:1px solid #26334d; border-radius:14px; padding:16px; margin:10px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select { background:#0b0f1a; color:#f2f4f8; border:1px solid #26334d; border-radius:10px; padding:11px 12px; font-size:15px; }
+  button { background:#1f6feb; color:#fff; border:0; border-radius:10px; padding:11px 16px; font-size:15px; font-weight:700; cursor:pointer; }
+  button.ghost { background:#26334d; }
+  button.danger { background:#b42318; }
+  button:disabled { opacity:.5; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat b { display:block; font-size:26px; }
+  .stat span { color:#9fb0c3; font-size:13px; }
+  .item { border-top:1px solid #26334d; padding:12px 0; font-size:14px; line-height:1.55; }
+  .item:first-child { border-top:0; }
+  .new { color:#ffd166; font-weight:700; }
+  .muted { color:#9fb0c3; }
+  .code-big { font-size:20px; font-weight:800; letter-spacing:1px; }
+  .msg { min-height:20px; margin-top:10px; font-size:14px; }
+  .msg.error { color:#ff8a8a; }
+  .tabs button { background:#26334d; }
+  .tabs button.on { background:#1f6feb; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NK Player — Admin</h1>
+
+  <div id="login-view" class="card">
+    <div class="row">
+      <input id="pin" type="password" inputmode="numeric" placeholder="PIN de administrador" autocomplete="off">
+      <button id="login-btn">Entrar</button>
+    </div>
+    <div class="msg" id="login-msg"></div>
+  </div>
+
+  <div id="admin-view" style="display:none">
+    <div class="stats" id="stats"></div>
+
+    <div class="row tabs" style="margin-top:18px">
+      <button data-tab="devices" class="on">Dispositivos</button>
+      <button data-tab="payments">Pagos</button>
+      <button data-tab="codes">Códigos</button>
+      <button data-tab="trials">Pruebas</button>
+      <button id="logout-btn" class="ghost">Salir</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Generar código manual</h2>
+      <div class="row">
+        <input id="gen-name" type="text" placeholder="Nombre del cliente">
+        <input id="gen-days" type="number" value="365" min="1" max="3650" style="width:90px">
+        <select id="gen-max">
+          <option value="2" selected>2 dispositivos</option>
+          <option value="1">1 dispositivo</option>
+          <option value="3">3 dispositivos</option>
+        </select>
+        <button id="gen-btn">Generar</button>
+      </div>
+      <div class="msg" id="gen-msg"></div>
+      <div class="code-big" id="gen-code"></div>
+    </div>
+
+    <div class="card"><div id="list"></div></div>
+    <div class="msg" id="admin-msg"></div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var token = sessionStorage.getItem('nkAdminToken') || '';
+  var tab = 'devices';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fmtDate(ms) {
+    if (!ms) return '—';
+    var d = new Date(ms);
+    return d.toLocaleDateString('es-ES') + ' ' + d.toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit'});
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function api(body) {
+    return fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': token ? 'Bearer ' + token : ''
+      },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+  function showAdmin() {
+    $('login-view').style.display = 'none';
+    $('admin-view').style.display = 'block';
+    refresh();
+  }
+  function showLogin(msg) {
+    token = '';
+    sessionStorage.removeItem('nkAdminToken');
+    $('admin-view').style.display = 'none';
+    $('login-view').style.display = 'block';
+    if (msg) { $('login-msg').className = 'msg error'; $('login-msg').textContent = msg; }
+  }
+
+  $('login-btn').addEventListener('click', function () {
+    api({ action: 'login', pin: $('pin').value }).then(function (j) {
+      if (j.ok && j.token) {
+        token = j.token;
+        sessionStorage.setItem('nkAdminToken', token);
+        $('pin').value = '';
+        showAdmin();
+      } else if (j.error === 'locked') {
+        showLogin('Bloqueado por intentos fallidos. Espera 15 minutos.');
+      } else if (j.error === 'pin_not_configured') {
+        showLogin('El PIN aún no está configurado en el servidor.');
+      } else {
+        showLogin('PIN incorrecto.');
+      }
+    }).catch(function () { showLogin('Sin conexión.'); });
+  });
+  $('logout-btn').addEventListener('click', function () {
+    api({ action: 'logout' }).then(function () { showLogin(''); });
+  });
+
+  var tabBtns = document.querySelectorAll('.tabs button[data-tab]');
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tab = b.getAttribute('data-tab');
+      tabBtns.forEach(function (x) { x.className = x === b ? 'on' : ''; });
+      refresh();
+    });
+  });
+
+  $('gen-btn').addEventListener('click', function () {
+    api({
+      action: 'generate',
+      clientName: $('gen-name').value.trim(),
+      days: parseInt($('gen-days').value, 10) || 365,
+      maxDevices: parseInt($('gen-max').value, 10) || 2
+    }).then(function (j) {
+      if (j.ok) {
+        $('gen-code').textContent = j.code;
+        $('gen-msg').textContent = 'Código creado. Cópialo y envíaselo al cliente.';
+        refresh();
+      } else {
+        $('gen-msg').className = 'msg error';
+        $('gen-msg').textContent = 'No se pudo crear: ' + (j.error || 'error');
+      }
+    });
+  });
+
+  function refresh() {
+    api({ action: 'stats' }).then(function (j) {
+      if (j._status === 401) { showLogin('Sesión caducada. Entra de nuevo.'); return; }
+      if (!j.ok) return;
+      $('stats').innerHTML =
+        '<div class="card stat"><b>' + j.activeClients + '</b><span>Clientes activos</span></div>' +
+        '<div class="card stat"><b>' + Number(j.incomeThisMonth).toFixed(2) + ' €</b><span>Ingresos este mes</span></div>' +
+        '<div class="card stat"><b>' + j.activeCodes + '</b><span>Códigos activos</span></div>' +
+        '<div class="card stat"><b>' + j.trialsRunning + '</b><span>Pruebas en curso</span></div>' +
+        '<div class="card stat"><b>' + j.totalDevices + '</b><span>Dispositivos</span></div>' +
+        '<div class="card stat"><b>' + j.newDevices + '</b><span>Dispositivos nuevos</span></div>';
+    });
+    if (tab === 'devices') renderDevices();
+    else if (tab === 'payments') renderPayments();
+    else if (tab === 'codes') renderCodes();
+    else renderTrials();
+  }
+
+  function deviceLine(d) {
+    var st = d.status === 'active' ? 'Activo hasta ' + fmtDate(d.activationUntil)
+      : d.status === 'trial' ? 'Prueba: ' + d.trialDaysLeft + ' días'
+      : d.status === 'expired' ? 'Prueba terminada' : 'Sin prueba';
+    return '<div class="item">' +
+      (d.isNew ? '<span class="new">NUEVO</span> ' : '') +
+      '<b>' + esc(d.label || d.clientName || 'Sin nombre') + '</b> · ' + esc(d.displayId || d.hash.slice(0, 12)) +
+      '<br><span class="muted">' + esc(d.platform) + ' ' + esc(d.model) + ' · v' + esc(d.appVersion) + '</span>' +
+      '<br>' + st + (d.codeDisplay ? ' · Código ' + esc(d.codeDisplay) : '') +
+      '<br><span class="muted">Primera vez ' + fmtDate(d.firstSeen) + ' · Última ' + fmtDate(d.lastSeen) + '</span>' +
+      '<br><input data-label="' + d.hash + '" value="' + esc(d.label || '') + '" placeholder="Nombre del cliente"> ' +
+      '<button data-save-label="' + d.hash + '" class="ghost">Guardar nombre</button></div>';
+  }
+
+  function renderDevices() {
+    api({ action: 'devices' }).then(function (j) {
+      if (!j.ok) return;
+      $('list').innerHTML = j.devices.length ? j.devices.map(deviceLine).join('') : 'Sin dispositivos todavía.';
+      $('list').querySelectorAll('[data-save-label]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var hash = b.getAttribute('data-save-label');
+          var input = $('list').querySelector('[data-label="' + hash + '"]');
+          api({ action: 'deviceLabel', deviceHash: hash, label: input.value }).then(refresh);
+        });
+      });
+    });
+  }
+
+  function renderPayments() {
+    api({ action: 'payments' }).then(function (j) {
+      if (!j.ok) return;
+      $('list').innerHTML = j.payments.length ? j.payments.map(function (p) {
+        return '<div class="item"><b>' + esc(p.payerName || p.payerEmail || 'PayPal') + '</b> · ' +
+          esc(p.amount) + ' ' + esc(p.currency) + ' · ' + esc(p.status) +
+          '<br><span class="muted">' + fmtDate(p.capturedAt || p.createdAt) + ' · ' + esc(p.payerEmail) + '</span>' +
+          '<br>Dispositivo ' + esc(p.displayId || '') + (p.codeDisplay ? ' · Código ' + esc(p.codeDisplay) : '') + '</div>';
+      }).join('') : 'Sin pagos todavía.';
+    });
+  }
+
+  function renderCodes() {
+    api({ action: 'codes' }).then(function (j) {
+      if (!j.ok) return;
+      $('list').innerHTML = j.codes.length ? j.codes.map(function (c) {
+        var devs = (c.devices || []).map(function (d) {
+          return esc(d.label || d.displayId || d.hash.slice(0, 12)) +
+            ' <button data-unbind="' + c.codeHash + ':' + d.hash + '" class="ghost">Desvincular</button>';
+        }).join('<br>');
+        return '<div class="item"><b>' + esc(c.display) + '</b> · ' + esc(c.clientName || 'Sin nombre') +
+          ' · ' + c.days + ' días · ' + (c.revoked ? 'Revocado' : c.active ? 'Activo' : 'Sin activar') +
+          '<br><span class="muted">' + esc(c.source) + ' · ' + fmtDate(c.createdAt) + '</span>' +
+          '<br>Dispositivos (' + (c.devices || []).length + '/' + c.maxDevices + '):<br>' + (devs || '—') +
+          '<br><button data-extend="' + c.codeHash + '" class="ghost">+365 días</button> ' +
+          '<button data-reset="' + c.codeHash + '" class="ghost">Reiniciar vínculos</button> ' +
+          '<button data-revoke="' + c.codeHash + '" class="danger">Revocar</button></div>';
+      }).join('') : 'Sin códigos todavía.';
+      $('list').querySelectorAll('[data-revoke]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          api({ action: 'revoke', codeHash: b.getAttribute('data-revoke') }).then(refresh);
+        });
+      });
+      $('list').querySelectorAll('[data-extend]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          api({ action: 'extend', codeHash: b.getAttribute('data-extend'), days: 365 }).then(refresh);
+        });
+      });
+      $('list').querySelectorAll('[data-reset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          api({ action: 'resetBindings', codeHash: b.getAttribute('data-reset') }).then(refresh);
+        });
+      });
+      $('list').querySelectorAll('[data-unbind]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var parts = b.getAttribute('data-unbind').split(':');
+          api({ action: 'unbind', codeHash: parts[0], deviceHash: parts[1] }).then(refresh);
+        });
+      });
+    });
+  }
+
+  function renderTrials() {
+    api({ action: 'trials' }).then(function (j) {
+      if (!j.ok) return;
+      $('list').innerHTML = j.trials.length ? j.trials.map(deviceLine).join('') : 'Sin pruebas en curso.';
+    });
+  }
+
+  if (token) showAdmin();
+})();
+</script>
+</body>
+</html>

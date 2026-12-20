@@ -90,6 +90,10 @@
   var msg = document.getElementById('msg');
   var form = document.getElementById('qr-form');
   var submitBtn = document.getElementById('f-submit');
+  // v2.2.28: the TV QR carries its current server selection
+  // (?s=) so this form prefills it; still editable.
+  var presetServer = params.get('s') || '';
+  if (presetServer) document.getElementById('f-server').value = presetServer;
 
   function showError(text) {
     msg.className = 'msg error';
