@@ -34,6 +34,8 @@
     border-radius: 13px; outline: none;
   }
   input:focus { border-color: #ff2e50; box-shadow: 0 0 0 3px rgba(255,46,80,.18); }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 15px; color: rgba(255,255,255,.85); margin-top: 16px; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: #e8103c; }
   button {
     width: 100%; margin-top: 22px; padding: 15px; font-size: 18px; font-weight: 700;
     color: #fff; background: linear-gradient(180deg, #ff3b5c, #e8103c);
@@ -68,6 +70,7 @@
         <input id="f-pass" type="password" autocomplete="current-password" required>
         <label for="f-server">Servidor (opcional)</label>
         <input id="f-server" type="text" inputmode="url" placeholder="Déjalo vacío para usar el de tu TV">
+        <label class="check"><input id="f-new-account" type="checkbox"> Guardar como cuenta nueva</label>
         <button id="f-submit" type="submit">Entrar en mi TV</button>
       </form>
       <p id="msg" class="msg"></p>
@@ -161,7 +164,8 @@
     if (!user || !pass) { showError('Escribe tu usuario y contraseña.'); return; }
     submitBtn.disabled = true;
     msg.className = 'msg';
-    var plain = JSON.stringify({ u: user, p: pass, s: server });
+    var newAccount = document.getElementById('f-new-account').checked;
+    var plain = JSON.stringify({ u: user, p: pass, s: server, n: newAccount ? 1 : 0 });
     encryptPayload(plain)
       .then(function (blob) {
         blob.code = code;

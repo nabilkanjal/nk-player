@@ -114,11 +114,24 @@ async function createOrder(deviceHash, req, now) {
       amount: { currency_code: 'EUR', value: lib.PRICE_EUR },
       description: 'NK Player — 1 año'
     }],
-    application_context: {
-      brand_name: 'NK Player',
-      user_action: 'PAY_NOW',
-      return_url: origin + '/pay-return.html?session=' + sessionId,
-      cancel_url: origin + '/pay-return.html?session=' + sessionId + '&cancelled=1'
+    // Guest card checkout (Visa/Mastercard without a PayPal
+    // account): UNRESTRICTED funding keeps the card option
+    // on the hosted page; NO_SHIPPING for a digital code.
+    // (The merchant account must also have "PayPal account
+    // optional" enabled in PayPal settings.)
+    payment_source: {
+      paypal: {
+        experience_context: {
+          payment_method_preference: 'UNRESTRICTED',
+          brand_name: 'NK Player',
+          locale: 'es-ES',
+          landing_page: 'LOGIN',
+          shipping_preference: 'NO_SHIPPING',
+          user_action: 'PAY_NOW',
+          return_url: origin + '/pay-return.html?session=' + sessionId,
+          cancel_url: origin + '/pay-return.html?session=' + sessionId + '&cancelled=1'
+        }
+      }
     }
   });
   if (status !== 201 || !json || !json.id) {
@@ -149,6 +162,7 @@ async function captureIfApproved(session, now) {
   const got = await paypalCall('GET', '/v2/checkout/orders/' + session.orderId);
   if (got.status !== 200 || !got.json) return { error: 'paypal_status_failed' };
   const order = got.json;
+  let finalOrder = order;
   if (order.status === 'COMPLETED') {
     // Already captured (e.g. double poll): fall through to issue.
   } else if (order.status === 'APPROVED') {
@@ -161,13 +175,14 @@ async function captureIfApproved(session, now) {
     if (!cap.json || cap.json.status !== 'COMPLETED') {
       return { error: 'paypal_not_completed' };
     }
+    finalOrder = cap.json;
   } else {
     session.status = order.status || 'CREATED';
     await saveSession(session);
     return { status: session.status };
   }
   // Verify amount/currency from the order itself.
-  const unit = (order.purchase_units || [])[0] || {};
+  const unit = (finalOrder.purchase_units || [])[0] || {};
   const amount = (unit.amount || {}).value;
   const currency = (unit.amount || {}).currency_code;
   if (amount !== lib.PRICE_EUR || currency !== 'EUR') {
@@ -175,11 +190,25 @@ async function captureIfApproved(session, now) {
     await saveSession(session);
     return { error: 'amount_mismatch' };
   }
-  const payer = order.payer || {};
+  const payer = finalOrder.payer || {};
   session.payerEmail = payer.email_address || '';
   session.payerName = payer.name
     ? [payer.name.given_name, payer.name.surname].filter(Boolean).join(' ')
     : '';
+  // Funding source for the admin payments list: guest card
+  // payments carry payment_source.card (name on card when
+  // PayPal has no payer name).
+  const ps = finalOrder.payment_source || {};
+  if (ps.card) {
+    session.funding = 'card';
+    if (!session.payerName && ps.card.name) session.payerName = ps.card.name;
+    session.cardLastDigits = ps.card.last_digits || '';
+    session.cardBrand = ps.card.brand || '';
+  } else if (ps.paypal) {
+    session.funding = 'paypal';
+  } else {
+    session.funding = session.funding || 'unknown';
+  }
   session.capturedAt = now;
   session.status = 'CAPTURED';
   const issued = await lib.issueCode({
