@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NK Player — Entra con tu móvil</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #05070f; color: #fff; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 85% 100%, rgba(255,30,60,.22), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 10% 0%, rgba(30,60,160,.18), transparent 60%);
+  }
+  .card {
+    width: 100%; max-width: 420px; background: rgba(10,14,28,.92);
+    border: 1.5px solid rgba(255,46,80,.65); border-radius: 22px;
+    box-shadow: 0 0 34px rgba(255,30,60,.28), inset 0 0 24px rgba(255,30,60,.05);
+    padding: 30px 26px 26px;
+  }
+  .brand { text-align: center; margin-bottom: 6px; }
+  .brand .nk { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+  .brand .nk b { color: #ff2e50; }
+  .brand .sub { font-size: 11px; letter-spacing: 4px; color: rgba(255,255,255,.55); margin-top: 2px; }
+  h1 { font-size: 23px; text-align: center; margin: 16px 0 6px; }
+  .hint { text-align: center; color: rgba(255,255,255,.66); font-size: 14.5px; line-height: 1.45; margin-bottom: 20px; }
+  label { display: block; font-size: 13px; color: rgba(255,255,255,.7); margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 14px 16px; font-size: 17px; color: #fff;
+    background: rgba(20,28,52,.85); border: 1.5px solid rgba(120,150,220,.35);
+    border-radius: 13px; outline: none;
+  }
+  input:focus { border-color: #ff2e50; box-shadow: 0 0 0 3px rgba(255,46,80,.18); }
+  button {
+    width: 100%; margin-top: 22px; padding: 15px; font-size: 18px; font-weight: 700;
+    color: #fff; background: linear-gradient(180deg, #ff3b5c, #e8103c);
+    border: none; border-radius: 13px; cursor: pointer;
+    box-shadow: 0 6px 22px rgba(255,30,60,.35);
+  }
+  button:disabled { opacity: .55; }
+  .msg { margin-top: 16px; font-size: 15px; line-height: 1.45; text-align: center; display: none; }
+  .msg.error { display: block; color: #ffb3c0; }
+  .msg.ok { display: block; color: #b7f4c9; }
+  .fine { margin-top: 18px; font-size: 12.5px; color: rgba(255,255,255,.48); text-align: center; line-height: 1.5; }
+  .done { display: none; text-align: center; padding: 12px 0 4px; }
+  .done .big { font-size: 52px; }
+  .done h2 { font-size: 22px; margin: 10px 0 6px; }
+  .done p { color: rgba(255,255,255,.7); font-size: 15px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <div class="nk">NK <b>PLAYER</b></div>
+      <div class="sub">TV · PELÍCULAS · SERIES</div>
+    </div>
+
+    <div id="form-view">
+      <h1>Entra con tu móvil</h1>
+      <p class="hint">Escribe tu usuario y contraseña.<br>Tu TV entrará sola en unos segundos.</p>
+      <form id="qr-form" autocomplete="off">
+        <label for="f-user">Usuario</label>
+        <input id="f-user" type="text" autocomplete="username" required>
+        <label for="f-pass">Contraseña</label>
+        <input id="f-pass" type="password" autocomplete="current-password" required>
+        <label for="f-server">Servidor (opcional)</label>
+        <input id="f-server" type="text" inputmode="url" placeholder="Déjalo vacío para usar el de tu TV">
+        <button id="f-submit" type="submit">Entrar en mi TV</button>
+      </form>
+      <p id="msg" class="msg"></p>
+      <p class="fine" id="fine-print">El código de tu TV caduca en 3 minutos y solo sirve una vez.</p>
+    </div>
+
+    <div id="done-view" class="done">
+      <div class="big">✓</div>
+      <h2>¡Listo!</h2>
+      <p>Mira tu TV: está entrando con tu cuenta.<br>Ya puedes cerrar esta página.</p>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var code = (params.get('c') || '').trim();
+  var tvKeyB64 = (params.get('k') || '').trim();
+  var msg = document.getElementById('msg');
+  var form = document.getElementById('qr-form');
+  var submitBtn = document.getElementById('f-submit');
+
+  function showError(text) {
+    msg.className = 'msg error';
+    msg.textContent = text;
+  }
+  function b64uToBytes(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64u(bytes) {
+    var bin = '';
+    var arr = new Uint8Array(bytes);
+    for (var i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  if (!/^[a-f0-9]{32}$/.test(code)) {
+    showError('Este enlace no es válido. Escanea de nuevo el código QR de tu TV.');
+    submitBtn.disabled = true;
+    return;
+  }
+
+  var encrypted = !!tvKeyB64;
+  document.getElementById('fine-print').textContent = encrypted
+    ? 'Tus datos viajan cifrados hasta tu TV y se borran al instante. El código caduca en 3 minutos y solo sirve una vez.'
+    : 'El código de tu TV caduca en 3 minutos y solo sirve una vez.';
+
+  function encryptPayload(plainText) {
+    var subtle = window.crypto && window.crypto.subtle;
+    if (!encrypted || !subtle) {
+      // Legacy fallback (TV without WebCrypto ECDH): send the
+      // JSON base64url-encoded over HTTPS; the relay deletes
+      // it on first read either way.
+      return Promise.resolve({ epk: '', iv: '', ct: bytesToB64u(new TextEncoder().encode(plainText)) });
+    }
+    return subtle.importKey('raw', b64uToBytes(tvKeyB64), { name: 'ECDH', namedCurve: 'P-256' }, false, [])
+      .then(function (tvPub) {
+        return subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])
+          .then(function (eph) {
+            return subtle.deriveBits({ name: 'ECDH', public: tvPub }, eph.privateKey, 256)
+              .then(function (bits) { return subtle.digest('SHA-256', bits); })
+              .then(function (hash) { return subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt']); })
+              .then(function (aes) {
+                var iv = window.crypto.getRandomValues(new Uint8Array(12));
+                return subtle.encrypt({ name: 'AES-GCM', iv: iv }, aes, new TextEncoder().encode(plainText))
+                  .then(function (ct) {
+                    return subtle.exportKey('raw', eph.publicKey).then(function (epk) {
+                      return { epk: bytesToB64u(epk), iv: bytesToB64u(iv), ct: bytesToB64u(ct) };
+                    });
+                  });
+              });
+          });
+      });
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var user = document.getElementById('f-user').value.trim();
+    var pass = document.getElementById('f-pass').value;
+    var server = document.getElementById('f-server').value.trim();
+    if (!user || !pass) { showError('Escribe tu usuario y contraseña.'); return; }
+    submitBtn.disabled = true;
+    msg.className = 'msg';
+    var plain = JSON.stringify({ u: user, p: pass, s: server });
+    encryptPayload(plain)
+      .then(function (blob) {
+        blob.code = code;
+        return fetch('/api/qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(blob)
+        });
+      })
+      .then(function (res) {
+        if (res.status === 200) {
+          document.getElementById('form-view').style.display = 'none';
+          document.getElementById('done-view').style.display = 'block';
+          return;
+        }
+        submitBtn.disabled = false;
+        if (res.status === 409) {
+          showError('Este código ya se usó. Genera uno nuevo en tu TV y vuelve a escanear.');
+        } else if (res.status === 429) {
+          showError('Demasiados intentos. Espera un minuto e inténtalo otra vez.');
+        } else {
+          showError('Algo salió mal (' + res.status + '). Revisa tu conexión e inténtalo otra vez.');
+        }
+      })
+      .catch(function () {
+        submitBtn.disabled = false;
+        showError('Sin conexión. Revisa tu internet e inténtalo otra vez.');
+      });
+  });
+})();
+</script>
+</body>
+</html>

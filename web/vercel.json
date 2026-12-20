@@ -1,0 +1,1 @@
+{"headers":[{"headers":[{"key":"Cache-Control","value":"no-store"},{"key":"Referrer-Policy","value":"no-referrer"}],"source":"/qr.html"},{"headers":[{"key":"Cache-Control","value":"no-store"}],"source":"/api/qr"}],"rewrites":[{"destination":"/qr.html?c=:code","source":"/qr/:code"}]}
