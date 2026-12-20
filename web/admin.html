@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -50,7 +54,20 @@
       <button data-tab="payments">Pagos</button>
       <button data-tab="codes">Códigos</button>
       <button data-tab="trials">Pruebas</button>
+      <button data-tab="saldo">Saldo</button>
+      <button id="stripe-toggle" class="ghost">Tarjeta: …</button>
       <button id="logout-btn" class="ghost">Salir</button>
+    </div>
+
+    <div class="card" id="saldo-card" style="display:none">
+      <h2 style="margin-top:0">Saldo Stripe</h2>
+      <div id="saldo-body">Cargando…</div>
+      <div class="row" style="margin-top:12px">
+        <button id="payout-btn">Retirar a mi cuenta</button>
+      </div>
+      <div class="msg" id="saldo-msg"></div>
+      <h2>Retiradas</h2>
+      <div id="payouts-list">—</div>
     </div>
 
     <div class="card">
@@ -164,6 +181,7 @@
     api({ action: 'stats' }).then(function (j) {
       if (j._status === 401) { showLogin('Sesión caducada. Entra de nuevo.'); return; }
       if (!j.ok) return;
+      paintStripeToggle(j);
       $('stats').innerHTML =
         '<div class="card stat"><b>' + j.activeClients + '</b><span>Clientes activos</span></div>' +
         '<div class="card stat"><b>' + Number(j.incomeThisMonth).toFixed(2) + ' €</b><span>Ingresos este mes</span></div>' +
@@ -172,10 +190,76 @@
         '<div class="card stat"><b>' + j.totalDevices + '</b><span>Dispositivos</span></div>' +
         '<div class="card stat"><b>' + j.newDevices + '</b><span>Dispositivos nuevos</span></div>';
     });
+    $('saldo-card').style.display = tab === 'saldo' ? 'block' : 'none';
     if (tab === 'devices') renderDevices();
     else if (tab === 'payments') renderPayments();
     else if (tab === 'codes') renderCodes();
+    else if (tab === 'saldo') renderSaldo();
     else renderTrials();
+  }
+
+  var stripeMode = 'test';
+  function paintStripeToggle(j) {
+    if (j && j.stripeMode) stripeMode = j.stripeMode;
+    $('stripe-toggle').textContent =
+      'Tarjeta: ' + (stripeMode === 'live' ? 'LIVE' : 'TEST') + ' (cambiar)';
+  }
+  $('stripe-toggle').addEventListener('click', function () {
+    var next = stripeMode === 'live' ? 'test' : 'live';
+    api({ action: 'stripeEnv', env: next }).then(function (j) {
+      paintStripeToggle(j);
+      refresh();
+    });
+  });
+
+  function renderSaldo() {
+    api({ action: 'balance' }).then(function (j) {
+      if (!j.ok) return;
+      if (!j.configured) {
+        $('saldo-body').innerHTML =
+          'Stripe no configurado todavía. Añade las claves de Stripe en el servidor para ver el saldo.';
+        $('payout-btn').disabled = true;
+        $('payouts-list').textContent = '—';
+        return;
+      }
+      $('payout-btn').disabled = false;
+      $('saldo-body').innerHTML =
+        '<div class="stats">' +
+        '<div class="card stat"><b>' + Number(j.available).toFixed(2) + ' €</b><span>Disponible para retirar</span></div>' +
+        '<div class="card stat"><b>' + Number(j.pending).toFixed(2) + ' €</b><span>Pendiente en Stripe</span></div>' +
+        '<div class="card stat"><b>' + (j.mode === 'live' ? 'LIVE' : 'TEST') + '</b><span>Modo tarjeta</span></div>' +
+        '</div>' +
+        '<div class="muted" style="margin-top:8px">El dinero se acumula aquí. Retíralo a tu cuenta bancaria cuando quieras (la cuenta de Stripe debe tener los pagos automáticos desactivados / manuales).</div>';
+      $('payout-btn').onclick = function () {
+        if (!confirm('¿Retirar ' + Number(j.available).toFixed(2) + ' € a tu cuenta bancaria?')) return;
+        $('payout-btn').disabled = true;
+        api({ action: 'payout' }).then(function (r) {
+          $('payout-btn').disabled = false;
+          if (r.ok && r.payout) {
+            $('saldo-msg').className = 'msg';
+            $('saldo-msg').textContent = 'Retirada creada: ' + Number(r.payout.amount).toFixed(2) +
+              ' € · ' + r.payout.status +
+              (r.payout.arrivalDate ? ' · llegada aprox. ' + fmtDate(r.payout.arrivalDate) : '');
+          } else {
+            $('saldo-msg').className = 'msg error';
+            $('saldo-msg').textContent = r.message || 'No se pudo retirar.';
+          }
+          renderSaldo();
+        });
+      };
+    });
+    api({ action: 'payouts' }).then(function (j) {
+      if (!j.ok) return;
+      $('payouts-list').innerHTML = (j.payouts && j.payouts.length)
+        ? j.payouts.map(function (p) {
+            return '<div class="item"><b>' + Number(p.amount).toFixed(2) + ' ' + esc(p.currency) +
+              '</b> · ' + esc(p.status) +
+              '<br><span class="muted">' + fmtDate(p.createdAt) +
+              (p.arrivalDate ? ' · llegada ' + fmtDate(p.arrivalDate) : '') +
+              (p.test ? ' · TEST' : '') + '</span></div>';
+          }).join('')
+        : 'Sin retiradas todavía.';
+    });
   }
 
   function deviceLine(d) {
@@ -210,8 +294,9 @@
     api({ action: 'payments' }).then(function (j) {
       if (!j.ok) return;
       $('list').innerHTML = j.payments.length ? j.payments.map(function (p) {
-        return '<div class="item"><b>' + esc(p.payerName || p.payerEmail || 'PayPal') + '</b> · ' +
-          esc(p.amount) + ' ' + esc(p.currency) + ' · ' + esc(p.status) +
+        var card = p.cardBrand ? ' · ' + esc(p.cardBrand) + ' ••••' + esc(p.cardLastDigits || '') : '';
+        return '<div class="item"><b>' + esc(p.payerName || p.payerEmail || 'Tarjeta') + '</b> · ' +
+          esc(p.amount) + ' ' + esc(p.currency) + ' · ' + esc(p.status) + card +
           '<br><span class="muted">' + fmtDate(p.capturedAt || p.createdAt) + ' · ' + esc(p.payerEmail) + '</span>' +
           '<br>Dispositivo ' + esc(p.displayId || '') + (p.codeDisplay ? ' · Código ' + esc(p.codeDisplay) : '') + '</div>';
       }).join('') : 'Sin pagos todavía.';

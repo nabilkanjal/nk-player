@@ -18,6 +18,7 @@
 const crypto = require('crypto');
 const store = require('./_store');
 const lib = require('./_lib');
+const stripe = require('./_stripe');
 
 const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60 * 1000;
@@ -196,15 +197,15 @@ async function handler(req, res) {
     const monthStart = new Date(now);
     monthStart.setUTCDate(1);
     monthStart.setUTCHours(0, 0, 0, 0);
+    const isPaid = p => p.status === 'PAID' || p.status === 'CAPTURED';
     const income = pays
-      .filter(p => p.status === 'CAPTURED' && p.capturedAt >= monthStart.getTime())
+      .filter(p => isPaid(p) && p.capturedAt >= monthStart.getTime())
       .reduce((sum, p) => sum + parseFloat(p.amount || '0'), 0);
-    const paypalSetting = await store.get('admin:paypalEnv');
+    const stripeMode = await stripe.stripeMode();
     return lib.send(res, 200, {
       ok: true,
-      paypalEnv: paypalSetting && paypalSetting.env
-        ? paypalSetting.env
-        : (process.env.PAYPAL_ENV === 'live' ? 'live' : 'sandbox'),
+      stripeMode,
+      stripeConfigured: await stripe.stripeConfigured(),
       activeClients: devices.filter(d => d.activationUntil > now).length,
       incomeThisMonth: Math.round(income * 100) / 100,
       currency: 'EUR',
@@ -212,7 +213,7 @@ async function handler(req, res) {
       trialsRunning: devices.filter(d => lib.deviceStatus(d, now).status === 'trial').length,
       totalDevices: devices.length,
       newDevices: devices.filter(d => !d.adminSeen).length,
-      totalPayments: pays.filter(p => p.status === 'CAPTURED').length
+      totalPayments: pays.filter(isPaid).length
     });
   }
 
@@ -262,6 +263,9 @@ async function handler(req, res) {
       out.push({
         sessionId: p.sessionId,
         orderId: p.orderId,
+        provider: p.provider || 'paypal',
+        stripeSessionId: p.stripeSessionId || '',
+        paymentIntentId: p.paymentIntentId || '',
         status: p.status,
         amount: p.amount,
         currency: p.currency,
@@ -378,10 +382,134 @@ async function handler(req, res) {
     return lib.send(res, 200, { ok: true, codeRecord: await codeWithDevices(code, now) });
   }
 
-  if (action === 'paypalEnv') {
-    const env = body.env === 'live' ? 'live' : 'sandbox';
-    await store.set('admin:paypalEnv', { env, setAt: now });
-    return lib.send(res, 200, { ok: true, paypalEnv: env });
+  if (action === 'stripeEnv') {
+    const env = body.env === 'live' ? 'live' : 'test';
+    await store.set('admin:stripeEnv', { env, setAt: now });
+    return lib.send(res, 200, {
+      ok: true, stripeMode: env,
+      stripeConfigured: await stripe.stripeConfigured()
+    });
+  }
+
+  // ---- Saldo (Stripe balance + manual payouts) ----
+
+  if (action === 'balance') {
+    if (!(await stripe.stripeConfigured())) {
+      return lib.send(res, 200, { ok: true, configured: false });
+    }
+    try {
+      const { status, json, mode } = await stripe.stripeCall('GET', '/v1/balance');
+      if (status !== 200 || !json) {
+        return lib.send(res, 502, { error: 'stripe_balance_failed', status });
+      }
+      const eur = list => {
+        const e = (list || []).find(x => (x.currency || '').toLowerCase() === 'eur');
+        return e ? e.amount : 0;
+      };
+      const availableCents = eur(json.available);
+      const pendingCents = eur(json.pending);
+      return lib.send(res, 200, {
+        ok: true,
+        configured: true,
+        mode,
+        availableCents,
+        pendingCents,
+        available: Math.round(availableCents) / 100,
+        pending: Math.round(pendingCents) / 100,
+        currency: 'EUR'
+      });
+    } catch (e) {
+      return lib.send(res, 502, { error: 'stripe_error', detail: String(e.message || e) });
+    }
+  }
+
+  if (action === 'payout') {
+    if (!(await stripe.stripeConfigured())) {
+      return lib.send(res, 200, { ok: true, configured: false });
+    }
+    try {
+      // Amount: explicit cents or the full available EUR balance.
+      let amountCents = parseInt(body.amountCents, 10) || 0;
+      if (!amountCents) {
+        const bal = await stripe.stripeCall('GET', '/v1/balance');
+        const e = bal.json && (bal.json.available || [])
+          .find(x => (x.currency || '').toLowerCase() === 'eur');
+        amountCents = e ? e.amount : 0;
+      }
+      if (!amountCents || amountCents <= 0) {
+        return lib.send(res, 400, {
+          error: 'insufficient_funds',
+          message: 'No hay saldo disponible para retirar todavía.'
+        });
+      }
+      const { status, json, mode } = await stripe.stripeCall('POST', '/v1/payouts', {
+        amount: amountCents,
+        currency: 'eur'
+      });
+      if ((status !== 200 && status !== 201) || !json || !json.id) {
+        const errCode = json && json.error && json.error.code;
+        if (errCode === 'balance_insufficient' || status === 402) {
+          return lib.send(res, 400, {
+            error: 'insufficient_funds',
+            message: 'Saldo insuficiente: el dinero aún está pendiente en Stripe.'
+          });
+        }
+        return lib.send(res, 502, {
+          error: 'stripe_payout_failed', status,
+          message: 'Stripe rechazó la retirada. Revisa tu cuenta bancaria en Stripe.'
+        });
+      }
+      const record = {
+        id: json.id,
+        amountCents: json.amount,
+        amount: Math.round(json.amount) / 100,
+        currency: (json.currency || 'eur').toUpperCase(),
+        status: json.status || 'pending',
+        arrivalDate: json.arrival_date ? json.arrival_date * 1000 : 0,
+        createdAt: now,
+        test: mode === 'test'
+      };
+      await store.set('payout:' + record.id, record);
+      await store.sadd('payouts:index', record.id);
+      return lib.send(res, 200, { ok: true, payout: record });
+    } catch (e) {
+      return lib.send(res, 502, { error: 'stripe_error', detail: String(e.message || e) });
+    }
+  }
+
+  if (action === 'payouts') {
+    if (!(await stripe.stripeConfigured())) {
+      return lib.send(res, 200, { ok: true, configured: false, payouts: [] });
+    }
+    try {
+      const { status, json } = await stripe.stripeCall(
+        'GET', '/v1/payouts', { limit: 20 }
+      );
+      if (status === 200 && json && Array.isArray(json.data)) {
+        const out = json.data.map(p => ({
+          id: p.id,
+          amountCents: p.amount,
+          amount: Math.round(p.amount) / 100,
+          currency: (p.currency || 'eur').toUpperCase(),
+          status: p.status || '',
+          arrivalDate: p.arrival_date ? p.arrival_date * 1000 : 0,
+          createdAt: p.created ? p.created * 1000 : 0,
+          test: !p.livemode
+        }));
+        return lib.send(res, 200, { ok: true, configured: true, payouts: out });
+      }
+      // Fall back to locally recorded payouts.
+      const ids = await store.smembers('payouts:index');
+      const out = [];
+      for (const id of ids) {
+        const rec = await store.get('payout:' + id);
+        if (rec) out.push(rec);
+      }
+      out.sort((a, b) => b.createdAt - a.createdAt);
+      return lib.send(res, 200, { ok: true, configured: true, payouts: out });
+    } catch (e) {
+      return lib.send(res, 502, { error: 'stripe_error', detail: String(e.message || e) });
+    }
   }
 
   if (action === 'deviceTestFlag') {

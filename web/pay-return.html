@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -49,7 +53,7 @@
     fetch('/api/pay?session=' + encodeURIComponent(session))
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j && j.status === 'CAPTURED' && j.code) {
+        if (j && (j.status === 'PAID' || j.status === 'CAPTURED') && j.code) {
           status.textContent = '¡Pago completado! Guarda tu código:';
           codeEl.textContent = j.code;
           codeEl.style.display = 'block';

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -13,11 +17,13 @@
   .price { font-size:40px; font-weight:800; margin:22px 0 4px; }
   .price small { font-size:16px; color:#9fb0c3; font-weight:600; }
   button { width:100%; padding:16px; margin-top:22px; border:0; border-radius:14px;
-           background:#0070ba; color:#fff; font-size:17px; font-weight:700; cursor:pointer; }
+           background:#635bff; color:#fff; font-size:17px; font-weight:700; cursor:pointer; }
   button:disabled { opacity:.5; }
   .msg { margin-top:16px; font-size:15px; min-height:22px; }
   .msg.error { color:#ff8a8a; }
   .fine { color:#7286a0; font-size:13px; margin-top:18px; line-height:1.5; }
+  .testbadge { display:none; margin-top:14px; padding:6px 12px; border-radius:999px;
+               background:#3a2f00; color:#ffd54d; font-size:13px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -25,8 +31,9 @@
   <h1>NK Player</h1>
   <div class="sub">Activa tu dispositivo durante 1 año.<br>El código sirve para 2 dispositivos (TV + móvil).</div>
   <div class="price">5,00 € <small>/ año</small></div>
-  <button id="pay-btn">Pagar con PayPal o tarjeta</button>
-  <div class="fine">Paga con tu cuenta PayPal o con tarjeta Visa/Mastercard, sin cuenta PayPal.</div>
+  <button id="pay-btn">Pagar con tarjeta</button>
+  <div class="fine">Pago seguro con tarjeta Visa/Mastercard.</div>
+  <div class="testbadge" id="test-badge">MODO PRUEBA — usa la tarjeta 4242 4242 4242 4242</div>
   <div class="msg" id="msg"></div>
   <div class="fine">Al completar el pago recibirás tu código de activación y tu TV se activará sola.</div>
 </div>
@@ -46,15 +53,19 @@
   btn.addEventListener('click', function () {
     btn.disabled = true;
     msg.className = 'msg';
-    msg.textContent = 'Conectando con PayPal…';
+    msg.textContent = 'Conectando con el pago seguro…';
     fetch('/api/pay', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'create', deviceHash: device })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.approvalUrl) { location.href = j.approvalUrl; return; }
+      if (j && (j.checkoutUrl || j.approvalUrl)) {
+        if (j.test) document.getElementById('test-badge').style.display = 'inline-block';
+        location.href = j.checkoutUrl || j.approvalUrl;
+        return;
+      }
       btn.disabled = false;
-      showError(j && j.error === 'storage_not_configured'
+      showError(j && (j.error === 'storage_not_configured' || j.error === 'stripe_not_configured')
         ? 'El pago aún no está disponible. Inténtalo más tarde.'
         : 'No se pudo iniciar el pago. Inténtalo de nuevo.');
     }).catch(function () {
